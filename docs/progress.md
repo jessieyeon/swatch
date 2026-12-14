@@ -13,3 +13,4 @@
 | 12/14 | evidence.md 만들기 (발표 근거 모음) | 문서만 | .gitignore .env 확인 |
 | 12/14 | .gitignore에 .env 추가 (비밀값 커밋 막기) | 문서만 | 12/12 단계: Repository · GET · 4상태 |
 | 12/15 | 서버 주소 · 데모 스위치 · 이미지 주소를 `lib/config.dart` 한 곳으로 (main.dart const 경고 1건도 고침) | analyze 0 · test 3 통과 · build web | ReferenceRepository |
+| 12/15 | `lib/data/reference_repository.dart`: ReferenceRepository(fetchAll · search · fetchByBoard) + Http 구현, 공통 GET은 `http_json.dart` | analyze 0 · test 3 통과 · build web | BoardRepository |
