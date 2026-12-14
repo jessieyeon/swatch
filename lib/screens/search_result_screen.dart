@@ -33,7 +33,12 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   late Future<List<Reference>> _future = widget.references.search(widget.keyword);
   late final Future<List<String>> _tags = widget.boards.fetchTags();
 
-  void _reload() => setState(() => _future = widget.references.search(widget.keyword));
+  // 다시 시도 — setState 안에서 Future를 돌려주면 오류가 나므로 { } 블록으로 대입만 한다
+  void _reload() {
+    setState(() {
+      _future = widget.references.search(widget.keyword);
+    });
+  }
 
   void _searchAgain(String keyword) {
     Navigator.pushReplacement(

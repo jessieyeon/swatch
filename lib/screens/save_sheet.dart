@@ -124,7 +124,9 @@ class _SaveSheetState extends State<SaveSheet> {
           if (snap.hasError) {
             return SizedBox(
               height: 280,
-              child: ErrorView(onRetry: () => setState(() => _future = _load())),
+              child: ErrorView(onRetry: () => setState(() {
+                _future = _load(); // { } 블록 — setState가 Future를 돌려받지 않게
+              })),
             );
           }
           final (boards, tags, suggestedTypes) = snap.data!;

@@ -32,7 +32,12 @@ class BoardDetailScreen extends StatefulWidget {
 class _BoardDetailScreenState extends State<BoardDetailScreen> {
   late Future<List<Reference>> _future = widget.references.fetchByBoard(widget.board.id);
 
-  void _reload() => setState(() => _future = widget.references.fetchByBoard(widget.board.id));
+  // 다시 시도 — setState 안에서 Future를 돌려주면 오류가 나므로 { } 블록으로 대입만 한다
+  void _reload() {
+    setState(() {
+      _future = widget.references.fetchByBoard(widget.board.id);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

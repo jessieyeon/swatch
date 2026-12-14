@@ -29,7 +29,12 @@ class _BoardsScreenState extends State<BoardsScreen> {
   // 저장 시트(S3-5)에서 만든 새 보드와는 공유되지 않는다 → v2 이후 상태관리로 한곳에 모을 것
   final List<Board> _newBoards = [];
 
-  void _reload() => setState(() => _future = widget.boards.fetchBoards());
+  // 다시 시도 — setState 안에서 Future를 돌려주면 오류가 나므로 { } 블록으로 대입만 한다
+  void _reload() {
+    setState(() {
+      _future = widget.boards.fetchBoards();
+    });
+  }
 
   // S4-4 새 보드 만들기 — 이름 · 설명을 입력하면 그리드 끝에 붙고 SnackBar로 알린다 (임의 결과)
   Future<void> _addBoard() async {

@@ -47,7 +47,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   final _searchController = TextEditingController();
 
-  void _reload() => setState(() => _future = widget.references.fetchAll(tag: _tag));
+  // 다시 시도 — setState 안에서 Future를 돌려주면 오류가 나므로 { } 블록으로 대입만 한다
+  void _reload() {
+    setState(() {
+      _future = widget.references.fetchAll(tag: _tag);
+    });
+  }
 
   void _selectTag(String? tag) {
     setState(() {
