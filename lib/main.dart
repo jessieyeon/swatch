@@ -70,7 +70,7 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = const [LibraryScreen(), BoardsScreen()];
+    const pages = [LibraryScreen(), BoardsScreen()];
     return LayoutBuilder(builder: (context, c) {
       final wide = c.maxWidth >= 840;
       if (wide) {

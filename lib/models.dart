@@ -1,5 +1,5 @@
 // JSON → 화면에 보일 데이터. 저장 · 수정 로직은 없다.
-import 'api.dart' show imageUrlOf;
+import 'config.dart' show imageUrlOf;
 
 class Reference {
   const Reference({

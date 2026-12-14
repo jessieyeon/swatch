@@ -1,37 +1,12 @@
-// 스와치 v2 — 서버 연결은 이 파일 한 곳에 모은다.
+// 스와치 v2 — 서버 호출(GET)을 모은 파일. 주소 · 데모 스위치는 config.dart에 있다.
 // 규칙: 로컬 json-server에서 GET만 보낸다. POST·PUT·DELETE·영구 저장 없음.
 // 검색 · 태그 필터 · 보드별 목록은 json-server의 GET 쿼리(q, tags_like, boardId)로 처리한다.
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import 'config.dart';
 import 'models.dart';
-
-const _apiBaseOverride = String.fromEnvironment('API_BASE');
-
-/// json-server 주소. API_BASE를 넘기면 그 값, 아니면 실행 대상에 맞는 기본값.
-/// Chrome · macOS · iOS 시뮬레이터: http://localhost:3000
-/// Android 에뮬레이터: http://10.0.2.2:3000 (에뮬레이터 안의 localhost는 에뮬레이터 자신)
-/// 실기기 · 배포: --dart-define=API_BASE=<주소>
-String get apiBase {
-  if (_apiBaseOverride.isNotEmpty) return _apiBaseOverride;
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-    return 'http://10.0.2.2:3000';
-  }
-  return 'http://localhost:3000';
-}
-
-/// 발표 데모용 상태 스위치: loading(=slow, 2초 로딩) · error(오류) · empty(빈 상태)
-/// 예) flutter run -d chrome --dart-define=DEMO_STATE=error
-const demoState = String.fromEnvironment('DEMO_STATE');
-
-/// db.json의 이미지 경로(images/r01.jpg)를 json-server 주소로 바꾼다.
-/// 이미지는 mock_server/public/images에 있고, json-server가 같은 주소에서 내려 준다.
-String imageUrlOf(String path) {
-  if (path.isEmpty || path.startsWith('http')) return path;
-  return '$apiBase/$path';
-}
 
 Future<List<dynamic>> _getList(String path) async {
   if (demoState == 'slow' || demoState == 'loading') {
