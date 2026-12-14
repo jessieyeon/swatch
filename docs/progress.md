@@ -10,3 +10,4 @@
 | 12/14 | goal.md를 스타터 양식으로 (화면 5개 · S-7 내보내기 · 단계별 상태) | 문서만 | menu.md |
 | 12/14 | menu.md: 고른 확장 2개 · 뺀 것 4개 | 문서만 | progress.md |
 | 12/14 | progress.md 만들고 이번 커밋들 기록 | 문서만 | evidence.md |
+| 12/14 | evidence.md 만들기 (발표 근거 모음) | 문서만 | .gitignore .env 확인 |
