@@ -6,29 +6,43 @@
 // │ S6-5 │ CircularProgressIndicator · ErrorView │ 찾는 중 · 실패    │ P01 · P09 │
 import 'package:flutter/material.dart';
 
-import '../api.dart';
+import '../data/board_repository.dart';
+import '../data/reference_repository.dart';
 import '../models.dart';
 import '../widgets.dart';
 import 'reference_detail.dart';
 
 class SearchResultScreen extends StatefulWidget {
-  const SearchResultScreen({super.key, required this.keyword});
+  const SearchResultScreen({
+    super.key,
+    required this.keyword,
+    required this.references,
+    required this.boards,
+  });
   final String keyword;
+
+  // 서버 호출은 Repository로만 (화면은 http를 모른다)
+  final ReferenceRepository references;
+  final BoardRepository boards;
 
   @override
   State<SearchResultScreen> createState() => _SearchResultScreenState();
 }
 
 class _SearchResultScreenState extends State<SearchResultScreen> {
-  late Future<List<Reference>> _future = searchReferences(widget.keyword);
-  late final Future<List<String>> _tags = fetchTags();
+  late Future<List<Reference>> _future = widget.references.search(widget.keyword);
+  late final Future<List<String>> _tags = widget.boards.fetchTags();
 
-  void _reload() => setState(() => _future = searchReferences(widget.keyword));
+  void _reload() => setState(() => _future = widget.references.search(widget.keyword));
 
   void _searchAgain(String keyword) {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => SearchResultScreen(keyword: keyword)),
+      MaterialPageRoute(builder: (_) => SearchResultScreen(
+        keyword: keyword,
+        references: widget.references,
+        boards: widget.boards,
+      )),
     );
   }
 

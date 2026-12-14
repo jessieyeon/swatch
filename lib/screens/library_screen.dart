@@ -66,7 +66,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (keyword.trim().isEmpty) return;
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => SearchResultScreen(keyword: keyword.trim())),
+      MaterialPageRoute(builder: (_) => SearchResultScreen(
+        keyword: keyword.trim(),
+        references: widget.references,
+        boards: widget.boards,
+      )),
     );
   }
 
@@ -194,7 +198,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         floatingActionButton: _selecting
             ? null
             : FloatingActionButton.extended(
-                onPressed: () => showSaveSheet(context),
+                onPressed: () => showSaveSheet(context, widget.boards),
                 icon: const Icon(Icons.add),
                 label: const Text('저장'),
               ),
@@ -304,7 +308,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   message: '마음에 드는 디자인을 저장하면서 좋은 이유를 남겨 보세요.',
                   actions: [
                     FilledButton.icon(
-                      onPressed: () => showSaveSheet(context),
+                      onPressed: () => showSaveSheet(context, widget.boards),
                       icon: const Icon(Icons.add),
                       label: const Text('첫 레퍼런스 저장'),
                     ),

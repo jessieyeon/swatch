@@ -5,24 +5,34 @@
 // │ S5-4 │ CircularProgressIndicator · ErrorView │ 불러오는 중 · 실패 │ P01 · P09 │
 import 'package:flutter/material.dart';
 
-import '../api.dart';
+import '../data/board_repository.dart';
+import '../data/reference_repository.dart';
 import '../models.dart';
 import '../widgets.dart';
 import 'reference_detail.dart';
 import 'save_sheet.dart';
 
 class BoardDetailScreen extends StatefulWidget {
-  const BoardDetailScreen({super.key, required this.board});
+  const BoardDetailScreen({
+    super.key,
+    required this.board,
+    required this.references,
+    required this.boards,
+  });
   final Board board;
+
+  // 서버 호출은 Repository로만 (화면은 http를 모른다)
+  final ReferenceRepository references;
+  final BoardRepository boards;
 
   @override
   State<BoardDetailScreen> createState() => _BoardDetailScreenState();
 }
 
 class _BoardDetailScreenState extends State<BoardDetailScreen> {
-  late Future<List<Reference>> _future = fetchBoardReferences(widget.board.id);
+  late Future<List<Reference>> _future = widget.references.fetchByBoard(widget.board.id);
 
-  void _reload() => setState(() => _future = fetchBoardReferences(widget.board.id));
+  void _reload() => setState(() => _future = widget.references.fetchByBoard(widget.board.id));
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +55,7 @@ class _BoardDetailScreenState extends State<BoardDetailScreen> {
               message: '보관함에서 레퍼런스를 길게 눌러 이 보드로 옮기거나, 새로 저장해 보세요.',
               actions: [
                 FilledButton.icon(
-                  onPressed: () => showSaveSheet(context),
+                  onPressed: () => showSaveSheet(context, widget.boards),
                   icon: const Icon(Icons.add),
                   label: const Text('레퍼런스 저장'),
                 ),

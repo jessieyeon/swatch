@@ -9,16 +9,16 @@
 // AI 추천은 실제 이미지 분석이 아니라 db.json에 미리 써 둔 가짜 응답을 GET으로 받아 보여 준다 (셀프 논증 쟁점 4).
 import 'package:flutter/material.dart';
 
-import '../api.dart';
+import '../data/board_repository.dart';
 import '../models.dart';
 import '../widgets.dart';
 
-Future<void> showSaveSheet(BuildContext context) async {
+Future<void> showSaveSheet(BuildContext context, BoardRepository boards) async {
   final saved = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => const SaveSheet(),
+    builder: (_) => SaveSheet(boards: boards),
   );
   if (saved == true && context.mounted) {
     showDemoSnackBar(context, '보관함에 저장했어요 (데모 — 실제로 저장하지 않음)');
@@ -26,7 +26,10 @@ Future<void> showSaveSheet(BuildContext context) async {
 }
 
 class SaveSheet extends StatefulWidget {
-  const SaveSheet({super.key});
+  const SaveSheet({super.key, required this.boards});
+
+  // 보드 · 태그 · AI 유형을 가져오는 곳 (서버 호출은 Repository로만)
+  final BoardRepository boards;
 
   @override
   State<SaveSheet> createState() => _SaveSheetState();
@@ -89,10 +92,10 @@ class _SaveSheetState extends State<SaveSheet> {
   }
 
   Future<(List<Board>, List<String>, List<String>)> _load() async {
-    final boards = await fetchBoards();
-    final tags = await fetchTags();
+    final boards = await widget.boards.fetchBoards();
+    final tags = await widget.boards.fetchTags();
     // AI 추천 유형 — GET /aiTypeSuggestions (쟁점 4: AI는 제안만, 확정은 사용자)
-    final suggestedTypes = await fetchTypeSuggestions();
+    final suggestedTypes = await widget.boards.fetchTypeSuggestions();
     return (boards, tags, suggestedTypes);
   }
 

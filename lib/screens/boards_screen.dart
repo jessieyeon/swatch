@@ -5,26 +5,31 @@
 // │ S4-4 │ FloatingActionButton + AlertDialog │ 새 보드 만들기 (화면에만, 저장 없음) │ P03 · P07 │
 import 'package:flutter/material.dart';
 
-import '../api.dart';
+import '../data/board_repository.dart';
+import '../data/reference_repository.dart';
 import '../models.dart';
 import '../widgets.dart';
 import 'board_detail_screen.dart';
 
 class BoardsScreen extends StatefulWidget {
-  const BoardsScreen({super.key});
+  const BoardsScreen({super.key, required this.references, required this.boards});
+
+  // 서버 호출은 Repository로만 (화면은 http를 모른다)
+  final ReferenceRepository references;
+  final BoardRepository boards;
 
   @override
   State<BoardsScreen> createState() => _BoardsScreenState();
 }
 
 class _BoardsScreenState extends State<BoardsScreen> {
-  late Future<List<Board>> _future = fetchBoards();
+  late Future<List<Board>> _future = widget.boards.fetchBoards();
 
   // STATE: 새로 만든 보드 → S4-2 보드 카드 그리드 — 화면에만 보이고 서버에 저장하지 않는다 (POST 없음)
   // 저장 시트(S3-5)에서 만든 새 보드와는 공유되지 않는다 → v2 이후 상태관리로 한곳에 모을 것
   final List<Board> _newBoards = [];
 
-  void _reload() => setState(() => _future = fetchBoards());
+  void _reload() => setState(() => _future = widget.boards.fetchBoards());
 
   // S4-4 새 보드 만들기 — 이름 · 설명을 입력하면 그리드 끝에 붙고 SnackBar로 알린다 (임의 결과)
   Future<void> _addBoard() async {
@@ -108,7 +113,11 @@ class _BoardsScreenState extends State<BoardsScreen> {
                 mainAxisExtent: cardWidth + 68, // 정사각형 커버 + 이름 · 설명 두 줄
               ),
               itemCount: boards.length,
-              itemBuilder: (context, i) => _BoardCard(board: boards[i]),
+              itemBuilder: (context, i) => _BoardCard(
+                board: boards[i],
+                references: widget.references,
+                boards: widget.boards,
+              ),
             );
           });
         },
@@ -118,8 +127,10 @@ class _BoardsScreenState extends State<BoardsScreen> {
 }
 
 class _BoardCard extends StatelessWidget {
-  const _BoardCard({required this.board});
+  const _BoardCard({required this.board, required this.references, required this.boards});
   final Board board;
+  final ReferenceRepository references;
+  final BoardRepository boards;
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +140,11 @@ class _BoardCard extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => BoardDetailScreen(board: board)),
+          MaterialPageRoute(builder: (_) => BoardDetailScreen(
+            board: board,
+            references: references,
+            boards: boards,
+          )),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

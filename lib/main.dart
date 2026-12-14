@@ -85,7 +85,7 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final pages = [
       LibraryScreen(references: widget.references, boards: widget.boards),
-      const BoardsScreen(),
+      BoardsScreen(references: widget.references, boards: widget.boards),
     ];
     return LayoutBuilder(builder: (context, c) {
       final wide = c.maxWidth >= 840;
