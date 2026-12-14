@@ -47,7 +47,7 @@ curl http://localhost:3000/aiTypeSuggestions          # 유형 AI 추천(미리 
 | 실행 대상 | 주소 | 앱 설정 |
 |---|---|---|
 | Chrome(웹) · macOS · iOS 시뮬레이터 | `http://localhost:3000` | 기본값 |
-| Android 에뮬레이터 | `http://10.0.2.2:3000` | 기본값 — `lib/api.dart`가 Android면 자동으로 바꾼다 |
+| Android 에뮬레이터 | `http://10.0.2.2:3000` | 기본값 — `lib/config.dart`가 Android면 자동으로 바꾼다 |
 | 실기기(폰) | 같은 Wi-Fi PC의 IP | `--dart-define=API_BASE=http://192.168.0.10:3000` |
 
 ## 4. CORS (Flutter 웹)

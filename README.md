@@ -73,17 +73,24 @@ swatch/
 ├── pubspec.yaml              # 추가 패키지는 http 하나 · 한글 폰트(Noto Sans KR) 번들
 ├── lib/
 │   ├── main.dart             # 앱 뼈대 · 탭(NavigationBar/Rail) · 테마
-│   ├── api.dart              # GET만 · API_BASE · DEMO_STATE
+│   ├── config.dart           # 서버 주소(API_BASE) · DEMO_STATE · 이미지 주소 — 주소는 여기 한 곳
+│   ├── data/                 # Repository — 서버 호출(GET)은 여기에만
+│   │   ├── reference_repository.dart  # GET /references (보관함 · 검색 · 보드 상세)
+│   │   ├── board_repository.dart      # GET /boards · /tags · /aiTypeSuggestions
+│   │   └── http_json.dart             # 공통 GET (타임아웃 · UTF-8 · DEMO_STATE)
 │   ├── models.dart           # JSON → 객체 (Reference · Board)
 │   ├── widgets.dart          # LoadingView · ErrorView · EmptyView · 레퍼런스 카드
 │   └── screens/
-│       ├── library_screen.dart        # S-1 보관함 — GET /references, 3상태, 720 2단 · 840 Rail
+│       ├── library_screen.dart        # S-1 보관함 — GET /references, 4상태, 720 2단 · 840 Rail
 │       ├── reference_detail.dart      # S-2 레퍼런스 상세 — 쌓기(push) · 넓은 화면은 오른쪽 2단
 │       ├── save_sheet.dart            # S-3 저장 시트 — 덮기(modal), 결과는 SnackBar
 │       ├── boards_screen.dart         # S-4 보드 목록 — 탭, 새 보드 대화상자
 │       ├── board_detail_screen.dart   # S-5 보드 상세 — 쌓기(push), 빈 보드 안내
 │       └── search_result_screen.dart  # S-6 검색 결과 — GET /references?q=
-├── test/widget_test.dart     # 3상태 화면 조각(로딩 · 오류→다시 시도 · 빈) 위젯 테스트
+├── test/
+│   ├── widget_test.dart          # 3상태 화면 조각(로딩 · 오류→다시 시도 · 빈) 위젯 테스트
+│   ├── fakes.dart                # 가짜 Repository (서버 없이 테스트)
+│   └── library_states_test.dart  # S-1 보관함 4상태 (로딩 · 오류 · 빈 · 데이터)
 ├── mock_server/
 │   ├── db.json               # [필수] GET 데이터 (references · boards · tags · aiTypeSuggestions)
 │   ├── public/images/        # 레퍼런스 이미지 20장

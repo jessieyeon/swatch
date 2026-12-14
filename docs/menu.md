@@ -19,7 +19,7 @@
 ## 스타터에서 가져온 것 · 바꾼 것
 - [x] AGENTS.md 규칙 (확인 3종 · 커밋 AI 줄 · 기록 고치는 명령 금지)
 - [x] 문서 양식 (goal · menu · progress)
-- [ ] 3층 구조 — View / ViewModel(`lib/viewmodels/`) / Repository(`lib/data/`)
+- [ ] 3층 구조 — View / ViewModel(`lib/viewmodels/`) / Repository(`lib/data/`) — Repository 완료(12/15), ViewModel은 13일차
 - [ ] 도메인: Place → Reference(레퍼런스) · Board(보드)
 - [ ] 서버: `server/` 대신 기존 `mock_server/` 유지
 - [ ] 다크패턴 예시 유형: 취소 · 탈퇴 방해 (S-7 내보내기)

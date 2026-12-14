@@ -19,3 +19,4 @@
 | 12/15 | S-3 · S-4 · S-5 · S-6도 Repository로 바꾸고 `lib/api.dart` 삭제 (화면에서 http import 0줄) | analyze 0 · test 3 통과 · build web | 가짜 Repository로 4상태 테스트 |
 | 12/15 | 다시 시도 버튼 버그 고침: `setState(() => _future = …)`가 Future를 돌려줘 오류가 나던 것을 { } 블록으로 (화면 5곳) | analyze 0 · test 3 통과 · build web | 가짜 Repository로 4상태 테스트 |
 | 12/15 | `test/fakes.dart`(가짜 Repository) + `test/library_states_test.dart`: S-1 로딩 · 오류(다시 시도) · 빈 · 데이터(태그 거르기) 4개 | analyze 0 · test 7 통과 · build web | 문서 정리(goal 11절 · menu · evidence) |
+| 12/15 | 문서 정리: goal 11절 단계 1 · 2 완료, README 구조에 config · data · test 반영, menu · evidence 한 줄씩 | 문서만 | 13일차: provider 추가 확인 → ViewModel |

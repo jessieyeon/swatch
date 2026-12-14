@@ -7,3 +7,5 @@
 |---|---|---|---|
 | 12/14 | 문제 근거 리뷰: "사진마다 구체적으로 메모를 하고 싶습니다" (26.1.16) · "찾고 싶은 핀이 어디 있는지 잘 모르겠어요" (26.8.14) | ① 문제 · goal 2절 | `docs/goal.md` |
 | 12/14 | 중간(v2) 화면 캡처: 보관함 · 로딩 · 오류 · 빈 보드 · 검색 결과 없음 | ③ 데모 전후 비교 · 4상태 | `docs/screenshots/` |
+| 12/15 | 4상태 테스트가 실제 버그를 찾음: 다시 시도 버튼이 `setState() callback argument returned a Future` 오류를 냄 → 화면 5곳 고침. 가짜 Repository 테스트의 효과 | ④ AI 협업 · 테스트 · menu "더 단단하게" | `test/library_states_test.dart` · fix 커밋 |
+| 12/15 | 화면에서 http 호출 0곳 (`grep -rn "package:http" lib/screens` 0줄), 서버 호출은 `lib/data/` 두 Repository에만 | ⑤ 아키텍처 그림 · 데이터 흐름 | `lib/data/` |
