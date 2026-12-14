@@ -15,3 +15,4 @@
 | 12/15 | 서버 주소 · 데모 스위치 · 이미지 주소를 `lib/config.dart` 한 곳으로 (main.dart const 경고 1건도 고침) | analyze 0 · test 3 통과 · build web | ReferenceRepository |
 | 12/15 | `lib/data/reference_repository.dart`: ReferenceRepository(fetchAll · search · fetchByBoard) + Http 구현, 공통 GET은 `http_json.dart` | analyze 0 · test 3 통과 · build web | BoardRepository |
 | 12/15 | `lib/data/board_repository.dart`: BoardRepository(fetchBoards · fetchTags · fetchTypeSuggestions) + Http 구현 | analyze 0 · test 3 통과 · build web | S-1 보관함을 Repository로 + 4상태 |
+| 12/15 | S-1 보관함이 Repository를 생성자로 받음, FutureBuilder를 로딩 · 오류 · 빈 · 데이터 4갈래로 나누고 S1-6 주석 | analyze 0 · test 3 통과 · build web | 나머지 화면 + api.dart 삭제 |

@@ -4,7 +4,7 @@
 // │ S1-3  │ GridView + Card + Image              │ 레퍼런스 카드 (사진만) │ P08 │
 // │ S1-4  │ Card 길게 누르기 + CircleAvatar 체크   │ 선택 모드            │ P07 │
 // │ S1-5  │ BottomAppBar + TextButton            │ 정리 액션바           │ P07 · P03 │
-// │ S1-6  │ CircularProgressIndicator · ErrorView · EmptyView │ 3상태 │ P01 · P09 │
+// │ S1-6  │ CircularProgressIndicator · ErrorView · EmptyView │ 4상태 (로딩 · 오류 · 빈 · 데이터) │ P01 · P09 │
 // │ S1-7  │ FloatingActionButton                 │ 레퍼런스 저장 (+)     │ P07 │
 // │ S1-8  │ AppBar                               │ 보관함 제목 줄 · 선택 제목 줄 │ P01 · P03 │
 // │ S1-9  │ BottomSheet + ListTile               │ 보드로 옮기기 시트     │ P06 │
@@ -13,7 +13,8 @@
 // │ S1-12 │ SnackBar                             │ 결과 알림 (임의 결과)  │ P01 │
 import 'package:flutter/material.dart';
 
-import '../api.dart';
+import '../data/board_repository.dart';
+import '../data/reference_repository.dart';
 import '../models.dart';
 import '../widgets.dart';
 import 'reference_detail.dart';
@@ -21,7 +22,11 @@ import 'save_sheet.dart';
 import 'search_result_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
-  const LibraryScreen({super.key});
+  const LibraryScreen({super.key, required this.references, required this.boards});
+
+  // 서버 호출은 Repository로만 (화면은 http를 모른다)
+  final ReferenceRepository references;
+  final BoardRepository boards;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -30,8 +35,8 @@ class LibraryScreen extends StatefulWidget {
 class _LibraryScreenState extends State<LibraryScreen> {
   // STATE: 선택한 태그 → 레퍼런스 그리드(S1-3) 다시 불러오기 — 지금은 setState로 화면 표시만
   String? _tag;
-  late Future<List<Reference>> _future = fetchReferences();
-  late final Future<List<String>> _tags = fetchTags();
+  late Future<List<Reference>> _future = widget.references.fetchAll();
+  late final Future<List<String>> _tags = widget.boards.fetchTags();
 
   // STATE: 선택 모드 · 선택 목록 → 정리 액션바(S1-5) — v2 이후 상태관리로 구현 (지금은 표시만)
   final Set<String> _selected = {};
@@ -42,12 +47,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   final _searchController = TextEditingController();
 
-  void _reload() => setState(() => _future = fetchReferences(tag: _tag));
+  void _reload() => setState(() => _future = widget.references.fetchAll(tag: _tag));
 
   void _selectTag(String? tag) {
     setState(() {
       _tag = tag;
-      _future = fetchReferences(tag: tag);
+      _future = widget.references.fetchAll(tag: tag);
     });
   }
 
@@ -87,7 +92,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       context: context,
       showDragHandle: true,
       builder: (context) => FutureBuilder<List<Board>>(
-        future: fetchBoards(),
+        future: widget.boards.fetchBoards(),
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return const SizedBox(height: 200, child: LoadingView(label: '보드를 불러오는 중…'));
@@ -281,15 +286,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
           child: FutureBuilder<List<Reference>>(
             future: _future,
             builder: (context, snap) {
+              // S1-6 4상태 — 지금 무슨 일이 일어나는지 항상 화면에 보인다 (P01 · P09)
+              // ① 로딩: 응답을 기다리는 중
               if (snap.connectionState != ConnectionState.done) {
-                return const LoadingView(label: '보관함을 불러오는 중…'); // S1-6 P01
+                return const LoadingView(label: '보관함을 불러오는 중…');
               }
+              // ② 오류: 서버가 꺼졌거나 응답이 이상함 → 다시 시도
               if (snap.hasError) {
-                return ErrorView(onRetry: _reload); // S1-6 P09
+                return ErrorView(onRetry: _reload);
               }
-              final items = snap.data!;
+              final items = snap.data ?? const <Reference>[];
+              // ③ 빈 상태: 성공했지만 0개 → 다음 행동(첫 저장)을 알려 준다
               if (items.isEmpty) {
-                // S1-6 빈 상태 — P01 · P09
                 return EmptyView(
                   icon: Icons.collections_bookmark_outlined,
                   title: _tag == null ? '아직 모은 레퍼런스가 없어요' : '‘$_tag’ 태그의 레퍼런스가 없어요',
@@ -308,6 +316,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   ],
                 );
               }
+              // ④ 데이터
               // S1-3 레퍼런스 카드 — 사진만 (P08), 내가 저장한 것만 (추천 · 광고 없음)
               return ReferenceGrid(
                 items: items,

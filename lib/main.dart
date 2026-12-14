@@ -10,13 +10,23 @@
 // │ S-6 │ SearchResultScreen │ 검색 결과 (쌓기)            │
 import 'package:flutter/material.dart';
 
+import 'data/board_repository.dart';
+import 'data/reference_repository.dart';
 import 'screens/boards_screen.dart';
 import 'screens/library_screen.dart';
 
-void main() => runApp(const SwatchApp());
+// 실제 실행은 json-server를 쓰는 Http Repository. 테스트는 가짜 Repository를 넣는다 (test/fakes.dart).
+void main() => runApp(SwatchApp(
+      references: HttpReferenceRepository(),
+      boards: HttpBoardRepository(),
+    ));
 
 class SwatchApp extends StatelessWidget {
-  const SwatchApp({super.key});
+  const SwatchApp({super.key, required this.references, required this.boards});
+
+  // 서버와 이야기하는 곳 — 화면은 이 두 약속(추상 클래스)만 안다
+  final ReferenceRepository references;
+  final BoardRepository boards;
 
   @override
   Widget build(BuildContext context) {
@@ -46,14 +56,17 @@ class SwatchApp extends StatelessWidget {
           scrolledUnderElevation: 0,
         ),
       ),
-      home: const AppShell(),
+      home: AppShell(references: references, boards: boards),
     );
   }
 }
 
 /// 탭 뼈대 — A-1 NavigationBar(폰) · A-2 NavigationRail(창 너비 840 이상) (적응형, P04)
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  const AppShell({super.key, required this.references, required this.boards});
+
+  final ReferenceRepository references;
+  final BoardRepository boards;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -70,7 +83,10 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    const pages = [LibraryScreen(), BoardsScreen()];
+    final pages = [
+      LibraryScreen(references: widget.references, boards: widget.boards),
+      const BoardsScreen(),
+    ];
     return LayoutBuilder(builder: (context, c) {
       final wide = c.maxWidth >= 840;
       if (wide) {
