@@ -1,0 +1,87 @@
+// 가짜 Repository — 서버 없이 테스트하기 위해 메모리 목록으로 흉내 낸다.
+// 출처: 교수 스타터 test/fakes.dart 방식(seed 목록 · fail 스위치)을 스와치 Repository에 맞게 고침.
+import 'dart:async';
+
+import 'package:swatch_v2/data/board_repository.dart';
+import 'package:swatch_v2/data/reference_repository.dart';
+import 'package:swatch_v2/models.dart';
+
+class FakeReferenceRepository implements ReferenceRepository {
+  FakeReferenceRepository({List<Reference>? seed, this.fail = false, this.hang = false})
+      : references = [...?seed];
+
+  final List<Reference> references;
+
+  /// true면 GET이 실패한다 (오류 상태 테스트). 테스트 중에 false로 바꿔 "다시 시도"를 확인한다.
+  bool fail;
+
+  /// true면 응답이 끝나지 않는다 (로딩 상태 테스트)
+  final bool hang;
+
+  /// 몇 번 불렸는지 — 다시 시도를 눌렀을 때 다시 부르는지 확인
+  int calls = 0;
+
+  Future<List<Reference>> _answer(bool Function(Reference) test) {
+    calls++;
+    if (hang) return Completer<List<Reference>>().future;
+    if (fail) return Future.error(Exception('가짜 서버 오류'));
+    return Future.value(references.where(test).toList());
+  }
+
+  @override
+  Future<List<Reference>> fetchAll({String? tag}) =>
+      _answer((r) => tag == null || r.tags.contains(tag));
+
+  @override
+  Future<List<Reference>> search(String keyword) =>
+      _answer((r) => r.title.contains(keyword) || r.reason.contains(keyword));
+
+  @override
+  Future<List<Reference>> fetchByBoard(String boardId) => _answer((r) => r.boardId == boardId);
+}
+
+class FakeBoardRepository implements BoardRepository {
+  FakeBoardRepository({this.boards = sampleBoards, this.tags = const ['레이아웃', '로고']});
+
+  final List<Board> boards;
+  final List<String> tags;
+
+  @override
+  Future<List<Board>> fetchBoards() async => boards;
+
+  @override
+  Future<List<String>> fetchTags() async => tags;
+
+  @override
+  Future<List<String>> fetchTypeSuggestions() async => const ['랜딩페이지'];
+}
+
+// 샘플 데이터 — 실제 사람 정보 없음. 이미지는 테스트에서 불러오지 못해도 errorBuilder가 빈 칸으로 그린다.
+const sampleReferences = [
+  Reference(
+    id: 'r1',
+    title: '정렬이 좋은 랜딩',
+    source: 'Pinterest',
+    imageUrl: 'images/r01.jpg',
+    types: ['랜딩페이지'],
+    reason: '버튼이 많은데도 정렬이 맞아 깔끔하다.',
+    tags: ['레이아웃'],
+    boardId: 'b1',
+    savedAt: '2026-09-02',
+  ),
+  Reference(
+    id: 'r2',
+    title: '산 모양 로고',
+    source: 'Pinterest',
+    imageUrl: 'images/r02.jpg',
+    types: ['로고'],
+    reason: '글자 전체가 하나의 산처럼 보인다.',
+    tags: ['로고'],
+    boardId: 'b1',
+    savedAt: '2026-09-01',
+  ),
+];
+
+const sampleBoards = [
+  Board(id: 'b1', name: '포트폴리오', description: '첫 화면 레이아웃', coverUrl: ''),
+];
