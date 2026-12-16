@@ -60,7 +60,10 @@ class _BoardDetailScreenState extends State<BoardDetailScreen> {
               message: '보관함에서 레퍼런스를 길게 눌러 이 보드로 옮기거나, 새로 저장해 보세요.',
               actions: [
                 FilledButton.icon(
-                  onPressed: () => showSaveSheet(context, widget.boards),
+                  onPressed: () async {
+                    final saved = await showSaveSheet(context, widget.references, widget.boards);
+                    if (saved != null) _reload();
+                  },
                   icon: const Icon(Icons.add),
                   label: const Text('레퍼런스 저장'),
                 ),

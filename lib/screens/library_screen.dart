@@ -61,6 +61,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
     });
   }
 
+  // S1-7 저장 → S-3 저장 시트. 저장에 성공하면 보관함을 다시 불러와 새 레퍼런스가 바로 보인다
+  Future<void> _openSave() async {
+    final saved = await showSaveSheet(context, widget.references, widget.boards);
+    if (saved != null && mounted) _reload();
+  }
+
   void _toggle(Reference r) {
     setState(() {
       if (!_selected.remove(r.id)) _selected.add(r.id);
@@ -203,7 +209,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         floatingActionButton: _selecting
             ? null
             : FloatingActionButton.extended(
-                onPressed: () => showSaveSheet(context, widget.boards),
+                onPressed: () => _openSave(),
                 icon: const Icon(Icons.add),
                 label: const Text('저장'),
               ),
@@ -313,7 +319,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   message: '마음에 드는 디자인을 저장하면서 좋은 이유를 남겨 보세요.',
                   actions: [
                     FilledButton.icon(
-                      onPressed: () => showSaveSheet(context, widget.boards),
+                      onPressed: () => _openSave(),
                       icon: const Icon(Icons.add),
                       label: const Text('첫 레퍼런스 저장'),
                     ),

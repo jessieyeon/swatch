@@ -21,3 +21,4 @@
 | 12/15 | `test/fakes.dart`(가짜 Repository) + `test/library_states_test.dart`: S-1 로딩 · 오류(다시 시도) · 빈 · 데이터(태그 거르기) 4개 | analyze 0 · test 7 통과 · build web | 문서 정리(goal 11절 · menu · evidence) |
 | 12/15 | 문서 정리: goal 11절 단계 1 · 2 완료, README 구조에 config · data · test 반영, menu · evidence 한 줄씩 | 문서만 | 13일차: provider 추가 확인 → ViewModel |
 | 12/16 | 모델에 toJson, Repository에 POST(레퍼런스 저장 · 새 보드) · PATCH(보드 옮기기) 추가, 가짜 Repository도 같이 | analyze 0 · test 7 통과 · build web | S-3 저장 시트 Form 검증 + POST |
+| 12/16 | S-3 저장 시트를 Form으로: 제목 필수 · 이미지 링크 형식 · 저장 이유 10자 이상 validator, 저장하면 POST 후 보관함 다시 불러오기, 실패하면 시트 안에 안내 | analyze 0 · test 7 통과 · build web | provider + ViewModel |
