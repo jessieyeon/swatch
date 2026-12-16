@@ -20,3 +20,4 @@
 | 12/15 | 다시 시도 버튼 버그 고침: `setState(() => _future = …)`가 Future를 돌려줘 오류가 나던 것을 { } 블록으로 (화면 5곳) | analyze 0 · test 3 통과 · build web | 가짜 Repository로 4상태 테스트 |
 | 12/15 | `test/fakes.dart`(가짜 Repository) + `test/library_states_test.dart`: S-1 로딩 · 오류(다시 시도) · 빈 · 데이터(태그 거르기) 4개 | analyze 0 · test 7 통과 · build web | 문서 정리(goal 11절 · menu · evidence) |
 | 12/15 | 문서 정리: goal 11절 단계 1 · 2 완료, README 구조에 config · data · test 반영, menu · evidence 한 줄씩 | 문서만 | 13일차: provider 추가 확인 → ViewModel |
+| 12/16 | 모델에 toJson, Repository에 POST(레퍼런스 저장 · 새 보드) · PATCH(보드 옮기기) 추가, 가짜 Repository도 같이 | analyze 0 · test 7 통과 · build web | S-3 저장 시트 Form 검증 + POST |

@@ -7,7 +7,7 @@ import '../models.dart';
 import 'http_json.dart';
 
 /// 화면이 기대하는 약속(인터페이스). 구현은 바꿔 끼울 수 있다.
-/// 지금은 GET만. POST(저장) · PATCH(보드 옮기기)는 13일차에 추가한다.
+/// GET(읽기) · POST(저장) · PATCH(보드 옮기기).
 abstract class ReferenceRepository {
   /// S-1 보관함: 전체 또는 태그 하나로 거른 레퍼런스
   Future<List<Reference>> fetchAll({String? tag});
@@ -17,6 +17,12 @@ abstract class ReferenceRepository {
 
   /// S-5 보드 상세: 한 보드에 든 레퍼런스
   Future<List<Reference>> fetchByBoard(String boardId);
+
+  /// S3-6 저장: 새 레퍼런스를 서버에 남긴다 → 서버가 id를 붙여 돌려준다
+  Future<Reference> create(Reference draft);
+
+  /// S1-9 보드로 옮기기: boardId 한 필드만 고친다
+  Future<Reference> moveToBoard(String id, String boardId);
 }
 
 /// json-server(GET /references)를 쓰는 실제 구현
@@ -49,4 +55,19 @@ class HttpReferenceRepository implements ReferenceRepository {
   @override
   Future<List<Reference>> fetchByBoard(String boardId) =>
       _get('boardId=${Uri.encodeQueryComponent(boardId)}&$_sort');
+
+  /// POST /references
+  @override
+  Future<Reference> create(Reference draft) async {
+    final json = await sendJson(_client, 'POST', 'references', draft.toJson());
+    return Reference.fromJson(json);
+  }
+
+  /// PATCH /references/<id> — 보낸 필드(boardId)만 바뀌고 저장 이유 · 태그는 그대로 남는다
+  @override
+  Future<Reference> moveToBoard(String id, String boardId) async {
+    final json = await sendJson(
+        _client, 'PATCH', 'references/${Uri.encodeComponent(id)}', {'boardId': boardId});
+    return Reference.fromJson(json);
+  }
 }

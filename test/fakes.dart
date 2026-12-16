@@ -38,10 +38,55 @@ class FakeReferenceRepository implements ReferenceRepository {
 
   @override
   Future<List<Reference>> fetchByBoard(String boardId) => _answer((r) => r.boardId == boardId);
+
+  /// POST 흉내 — 서버처럼 id를 붙여 목록에 넣는다
+  final List<Reference> created = [];
+  int _nextId = 100;
+
+  @override
+  Future<Reference> create(Reference draft) async {
+    if (fail) throw Exception('가짜 서버 오류');
+    final saved = Reference(
+      id: 'r${_nextId++}',
+      title: draft.title,
+      source: draft.source,
+      imageUrl: draft.imageUrl,
+      types: draft.types,
+      reason: draft.reason,
+      tags: draft.tags,
+      boardId: draft.boardId,
+      savedAt: draft.savedAt,
+    );
+    references.insert(0, saved);
+    created.add(saved);
+    return saved;
+  }
+
+  /// PATCH 흉내 — boardId만 바꾼다
+  @override
+  Future<Reference> moveToBoard(String id, String boardId) async {
+    if (fail) throw Exception('가짜 서버 오류');
+    final i = references.indexWhere((r) => r.id == id);
+    final old = references[i];
+    final moved = Reference(
+      id: old.id,
+      title: old.title,
+      source: old.source,
+      imageUrl: old.imageUrl,
+      types: old.types,
+      reason: old.reason,
+      tags: old.tags,
+      boardId: boardId,
+      savedAt: old.savedAt,
+    );
+    references[i] = moved;
+    return moved;
+  }
 }
 
 class FakeBoardRepository implements BoardRepository {
-  FakeBoardRepository({this.boards = sampleBoards, this.tags = const ['레이아웃', '로고']});
+  FakeBoardRepository({List<Board> boards = sampleBoards, this.tags = const ['레이아웃', '로고']})
+      : boards = [...boards];
 
   final List<Board> boards;
   final List<String> tags;
@@ -54,6 +99,13 @@ class FakeBoardRepository implements BoardRepository {
 
   @override
   Future<List<String>> fetchTypeSuggestions() async => const ['랜딩페이지'];
+
+  @override
+  Future<Board> createBoard(String name, String description) async {
+    final board = Board(id: 'b${boards.length + 1}', name: name, description: description, coverUrl: '');
+    boards.add(board);
+    return board;
+  }
 }
 
 // 샘플 데이터 — 실제 사람 정보 없음. 이미지는 테스트에서 불러오지 못해도 errorBuilder가 빈 칸으로 그린다.

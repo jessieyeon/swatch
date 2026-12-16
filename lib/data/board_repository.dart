@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import '../models.dart';
 import 'http_json.dart';
 
-/// 화면이 기대하는 약속(인터페이스). 지금은 GET만. 보드 만들기(POST)는 13일차에 추가한다.
+/// 화면이 기대하는 약속(인터페이스). GET(읽기) · POST(새 보드).
 abstract class BoardRepository {
   /// S-3 저장 시트 · S-4 보드 목록 · S1-9 보드로 옮기기 시트
   Future<List<Board>> fetchBoards();
@@ -15,6 +15,9 @@ abstract class BoardRepository {
 
   /// S3-2 유형 AI 추천 — 실제 이미지 분석이 아니라 db.json에 미리 써 둔 가짜 응답 (셀프 논증 쟁점 4)
   Future<List<String>> fetchTypeSuggestions();
+
+  /// S4-4 · S3-5 새 보드 만들기 → 서버가 id를 붙여 돌려준다
+  Future<Board> createBoard(String name, String description);
 }
 
 /// json-server(GET /boards · /tags · /aiTypeSuggestions)를 쓰는 실제 구현
@@ -42,5 +45,13 @@ class HttpBoardRepository implements BoardRepository {
   Future<List<String>> fetchTypeSuggestions() async {
     final list = await getJsonList(_client, 'aiTypeSuggestions');
     return list.map((e) => (e as Map<String, dynamic>)['type'] as String).toList();
+  }
+
+  /// POST /boards
+  @override
+  Future<Board> createBoard(String name, String description) async {
+    final draft = Board(id: '', name: name, description: description, coverUrl: '');
+    final json = await sendJson(_client, 'POST', 'boards', draft.toJson());
+    return Board.fromJson(json);
   }
 }

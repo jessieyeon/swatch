@@ -1,4 +1,4 @@
-// JSON → 화면에 보일 데이터. 저장 · 수정 로직은 없다.
+// JSON ↔ 화면에 보일 데이터. 저장(POST) · 수정(PATCH)에 쓰는 toJson도 여기에 둔다.
 import 'config.dart' show imageUrlOf;
 
 class Reference {
@@ -39,6 +39,19 @@ class Reference {
         boardId: json['boardId'] as String? ?? '',
         savedAt: json['savedAt'] as String? ?? '',
       );
+
+  /// POST /references 본문 — id는 json-server가 붙여 주므로 비어 있으면 보내지 않는다.
+  Map<String, dynamic> toJson() => {
+        if (id.isNotEmpty) 'id': id,
+        'title': title,
+        'source': source,
+        'imageUrl': imageUrl,
+        'types': types,
+        'reason': reason,
+        'tags': tags,
+        'boardId': boardId,
+        'savedAt': savedAt,
+      };
 }
 
 class Board {
@@ -60,4 +73,12 @@ class Board {
         description: json['description'] as String? ?? '',
         coverUrl: imageUrlOf(json['coverUrl'] as String? ?? ''),
       );
+
+  /// POST /boards 본문 — id는 json-server가 붙여 준다.
+  Map<String, dynamic> toJson() => {
+        if (id.isNotEmpty) 'id': id,
+        'name': name,
+        'description': description,
+        'coverUrl': coverUrl,
+      };
 }
