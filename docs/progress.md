@@ -28,3 +28,4 @@
 | 12/16 | 화면을 ViewModel에 연결: MultiProvider로 ViewModel 2개를 한 번만 만들고, S-1 · S-3 · S-4 · S-5가 같은 상태를 봄. 보드 카드에 레퍼런스 개수, 생성자로 Repository 넘기던 코드 제거 | analyze 0 · test 17 통과 · build web | 공유 상태 테스트 |
 | 12/16 | 보드 탭에서 보드를 누를 때 나던 Hero 태그 중복 오류 고침: 탭 두 개의 FAB(저장 · 새 보드)에 서로 다른 heroTag | analyze 0 · test 17 통과 · build web | 공유 상태 테스트 |
 | 12/16 | `test/shared_state_test.dart`: S-1에서 옮기면 S-4 개수 · S-5 상세가 바로 바뀜(GET 1번), S-4 새 보드 POST | analyze 0 · test 19 통과 · build web | 문서 정리 |
+| 12/16 | 문서 정리: goal 4절 · 11절 단계 3 완료, README 구조(viewmodels · 테스트 · 패키지 2개), mock_server README(POST · PATCH, db.json 변경 주의), menu 체크, evidence 3줄 | 문서만 | 14일차: 디자인 업그레이드 (은서 레퍼런스) |

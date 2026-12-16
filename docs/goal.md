@@ -25,9 +25,9 @@
 
 | # | 화면 | 동작 여부 | 쓰는 기술 | 상태 |
 |---|---|---|---|---|
-| 1 | S-1 보관함 (+ S-2 상세) | 동작 | Repository GET · FutureBuilder 4상태 · LayoutBuilder | 진행 (Repository GET · 4상태 · 테스트 완료) |
-| 2 | S-3 저장 시트 (사진 + 이유) | 동작 | Form 입력 검증 · async/await · POST | 남음 |
-| 3 | S-4 보드 목록 (+ S-5 보드 상세) | 동작 | Provider 공유 상태 · PATCH(보드 옮기기) · AI 보드 제안 | 진행 (화면 UI만 완료) |
+| 1 | S-1 보관함 (+ S-2 상세) | 동작 | Repository GET · ViewModel 4상태 · LayoutBuilder · PATCH(보드로 옮기기) | 완료 (12/16) |
+| 2 | S-3 저장 시트 (사진 + 이유) | 동작 | Form 입력 검증 · async/await · POST | 완료 (12/16, 사진은 링크 입력) |
+| 3 | S-4 보드 목록 (+ S-5 보드 상세) | 동작 | Provider 공유 상태 · POST(새 보드) · AI 보드 제안 | 진행 (Provider · POST 완료, AI 제안 남음) |
 | 4 | S-6 검색 결과 | 동작 | json-server `?q=` · FutureBuilder · AI 키워드 | 진행 (화면 UI만 완료) |
 | 5 | S-7 내보내기 (새 화면) | 동작 | 다중 선택(StatefulWidget) · 다크패턴 ✕/○ 토글 | 남음 |
 
@@ -64,7 +64,7 @@
 |---|---|---|---|
 | 1 | 저장소 정리 (AGENTS.md · goal · menu · progress · evidence) | 12/11 | 완료 (12/14) |
 | 2 | Repository · GET · 4상태 | 12/12 | 완료 (12/15) |
-| 3 | Provider + 폼 검증 · POST · PATCH | 12/13 | 남음 |
+| 3 | Provider + 폼 검증 · POST · PATCH | 12/13 | 완료 (12/16) |
 | 4 | 디자인 업그레이드 (다람쥐 · 도토리) | 12/14 | 남음 |
 | 5 | 애니메이션 + Reduce Motion | 12/15 | 남음 |
 | 6 | Decision AI (보드 · 키워드 제안) | 12/16 | 남음 |

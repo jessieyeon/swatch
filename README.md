@@ -69,15 +69,18 @@ flutter run -d chrome --dart-define=DEMO_STATE=empty     # 빈 상태
 ```
 swatch/
 ├── README.md                 # 실행 방법 [필수]
-├── AGENTS.md                 # AI 가드레일 (UI만, GET만) — CLAUDE.md는 이 파일을 따른다는 한 줄
-├── pubspec.yaml              # 추가 패키지는 http 하나 · 한글 폰트(Noto Sans KR) 번들
+├── AGENTS.md                 # 기말 AI 작업 규칙 (확인 3종 · 커밋 AI 줄 · 구조) — CLAUDE.md는 이 파일을 따른다는 한 줄
+├── pubspec.yaml              # 추가 패키지는 http · provider 두 개 · 한글 폰트(Noto Sans KR) 번들
 ├── lib/
 │   ├── main.dart             # 앱 뼈대 · 탭(NavigationBar/Rail) · 테마
 │   ├── config.dart           # 서버 주소(API_BASE) · DEMO_STATE · 이미지 주소 — 주소는 여기 한 곳
-│   ├── data/                 # Repository — 서버 호출(GET)은 여기에만
-│   │   ├── reference_repository.dart  # GET /references (보관함 · 검색 · 보드 상세)
-│   │   ├── board_repository.dart      # GET /boards · /tags · /aiTypeSuggestions
-│   │   └── http_json.dart             # 공통 GET (타임아웃 · UTF-8 · DEMO_STATE)
+│   ├── data/                 # Repository — 서버 호출(GET · POST · PATCH)은 여기에만
+│   │   ├── reference_repository.dart  # GET /references · POST(저장) · PATCH(보드 옮기기)
+│   │   ├── board_repository.dart      # GET /boards · /tags · /aiTypeSuggestions · POST /boards
+│   │   └── http_json.dart             # 공통 GET · POST · PATCH (타임아웃 · UTF-8 · DEMO_STATE)
+│   ├── viewmodels/           # Provider(ChangeNotifier) — 화면 여러 개가 같이 보는 상태
+│   │   ├── reference_view_model.dart  # 레퍼런스 목록 · 4상태 · 태그 · 저장 · 옮기기 · 보드별 개수
+│   │   └── board_view_model.dart      # 보드 · 태그 목록 · 새 보드
 │   ├── models.dart           # JSON → 객체 (Reference · Board)
 │   ├── widgets.dart          # LoadingView · ErrorView · EmptyView · 레퍼런스 카드
 │   └── screens/
@@ -90,7 +93,10 @@ swatch/
 ├── test/
 │   ├── widget_test.dart          # 3상태 화면 조각(로딩 · 오류→다시 시도 · 빈) 위젯 테스트
 │   ├── fakes.dart                # 가짜 Repository (서버 없이 테스트)
-│   └── library_states_test.dart  # S-1 보관함 4상태 (로딩 · 오류 · 빈 · 데이터)
+│   ├── library_states_test.dart  # S-1 보관함 4상태 (로딩 · 오류 · 빈 · 데이터)
+│   ├── save_sheet_test.dart      # S-3 입력 확인(validator) · POST 저장
+│   ├── view_models_test.dart     # ViewModel 단위 테스트
+│   └── shared_state_test.dart    # Provider 공유 상태 (옮기기 PATCH · 새 보드 POST)
 ├── mock_server/
 │   ├── db.json               # [필수] GET 데이터 (references · boards · tags · aiTypeSuggestions)
 │   ├── public/images/        # 레퍼런스 이미지 20장

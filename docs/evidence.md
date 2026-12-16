@@ -9,3 +9,6 @@
 | 12/14 | 중간(v2) 화면 캡처: 보관함 · 로딩 · 오류 · 빈 보드 · 검색 결과 없음 | ③ 데모 전후 비교 · 4상태 | `docs/screenshots/` |
 | 12/15 | 4상태 테스트가 실제 버그를 찾음: 다시 시도 버튼이 `setState() callback argument returned a Future` 오류를 냄 → 화면 5곳 고침. 가짜 Repository 테스트의 효과 | ④ AI 협업 · 테스트 · menu "더 단단하게" | `test/library_states_test.dart` · fix 커밋 |
 | 12/15 | 화면에서 http 호출 0곳 (`grep -rn "package:http" lib/screens` 0줄), 서버 호출은 `lib/data/` 두 Repository에만 | ⑤ 아키텍처 그림 · 데이터 흐름 | `lib/data/` |
+| 12/16 | 공유 상태 근거: S-1에서 보드를 옮기면 GET을 다시 하지 않고(테스트에서 GET 1번 확인) S-4 개수 · S-5 상세가 바뀜 | ⑤ 아키텍처 · 데이터 흐름(Provider) | `test/shared_state_test.dart` |
+| 12/16 | 테스트가 찾은 두 번째 버그: 탭 두 화면의 FAB Hero 태그가 겹쳐 보드 상세로 갈 때 오류 → heroTag로 고침 | ④ AI 협업 · 테스트 | fix 커밋 · `test/shared_state_test.dart` |
+| 12/16 | 저장 이유 입력 확인: 비우거나 10자 미만이면 저장 안 됨 (goal 3절 "이유가 서버에 남는다"의 품질 장치) | ③ 데모 · menu "더 단단하게" | `test/save_sheet_test.dart` |
