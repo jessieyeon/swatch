@@ -23,3 +23,4 @@
 | 12/16 | 모델에 toJson, Repository에 POST(레퍼런스 저장 · 새 보드) · PATCH(보드 옮기기) 추가, 가짜 Repository도 같이 | analyze 0 · test 7 통과 · build web | S-3 저장 시트 Form 검증 + POST |
 | 12/16 | S-3 저장 시트를 Form으로: 제목 필수 · 이미지 링크 형식 · 저장 이유 10자 이상 validator, 저장하면 POST 후 보관함 다시 불러오기, 실패하면 시트 안에 안내 | analyze 0 · test 7 통과 · build web | provider + ViewModel |
 | 12/16 | `test/save_sheet_test.dart`: validator 3개 + 빈 저장은 막힘 · 제대로 저장하면 POST되고 보관함에 바로 보임 | analyze 0 · test 12 통과 · build web | provider + ViewModel |
+| 12/16 | S1-9 보드로 옮기기를 실제 PATCH로, S4-4 새 보드를 실제 POST로 (데모 SnackBar 문구 제거, 실패 안내 추가) | analyze 0 · test 12 통과 · build web | provider + ViewModel |

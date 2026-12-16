@@ -2,7 +2,7 @@
 // │ S4-1 │ AppBar          │ 보드 제목 줄    │ P04 │
 // │ S4-2 │ GridView + Card │ 보드 카드 (2열 · 정사각형 커버) │ P02 · P06 │
 // │ S4-3 │ CircularProgressIndicator · ErrorView · EmptyView │ 3상태 │ P01 · P09 │
-// │ S4-4 │ FloatingActionButton + AlertDialog │ 새 보드 만들기 (화면에만, 저장 없음) │ P03 · P07 │
+// │ S4-4 │ FloatingActionButton + AlertDialog │ 새 보드 만들기 (POST /boards) │ P03 · P07 │
 import 'package:flutter/material.dart';
 
 import '../data/board_repository.dart';
@@ -25,10 +25,6 @@ class BoardsScreen extends StatefulWidget {
 class _BoardsScreenState extends State<BoardsScreen> {
   late Future<List<Board>> _future = widget.boards.fetchBoards();
 
-  // STATE: 새로 만든 보드 → S4-2 보드 카드 그리드 — 화면에만 보이고 서버에 저장하지 않는다 (POST 없음)
-  // 저장 시트(S3-5)에서 만든 새 보드와는 공유되지 않는다 → v2 이후 상태관리로 한곳에 모을 것
-  final List<Board> _newBoards = [];
-
   // 다시 시도 — setState 안에서 Future를 돌려주면 오류가 나므로 { } 블록으로 대입만 한다
   void _reload() {
     setState(() {
@@ -36,7 +32,7 @@ class _BoardsScreenState extends State<BoardsScreen> {
     });
   }
 
-  // S4-4 새 보드 만들기 — 이름 · 설명을 입력하면 그리드 끝에 붙고 SnackBar로 알린다 (임의 결과)
+  // S4-4 새 보드 만들기 — 이름 · 설명을 입력하면 POST /boards로 만들고 목록을 다시 불러온다
   Future<void> _addBoard() async {
     final name = TextEditingController();
     final description = TextEditingController();
@@ -67,15 +63,14 @@ class _BoardsScreenState extends State<BoardsScreen> {
     );
     final boardName = name.text.trim();
     if (!mounted || ok != true || boardName.isEmpty) return;
-    setState(() {
-      _newBoards.add(Board(
-        id: 'new-${_newBoards.length + 1}',
-        name: boardName,
-        description: description.text.trim(),
-        coverUrl: '',
-      ));
-    });
-    showDemoSnackBar(context, '‘$boardName’ 보드를 만들었어요 (데모 — 실제로 저장하지 않음)');
+    try {
+      await widget.boards.createBoard(boardName, description.text.trim()); // POST /boards
+      if (!mounted) return;
+      _reload();
+      showDemoSnackBar(context, '‘$boardName’ 보드를 만들었어요');
+    } catch (_) {
+      if (mounted) showDemoSnackBar(context, '‘$boardName’ 보드를 만들지 못했어요. 서버를 확인해 주세요.');
+    }
   }
 
   @override
@@ -97,7 +92,7 @@ class _BoardsScreenState extends State<BoardsScreen> {
           if (snap.hasError) {
             return ErrorView(onRetry: _reload);
           }
-          final boards = [...snap.data!, ..._newBoards];
+          final boards = snap.data ?? const <Board>[];
           if (boards.isEmpty) {
             return const EmptyView(
               icon: Icons.dashboard_outlined,
