@@ -69,6 +69,8 @@ class _BoardsScreenState extends State<BoardsScreen> {
       appBar: AppBar(title: const Text('보드')),
       // S4-4 새 보드 만들기
       floatingActionButton: FloatingActionButton.extended(
+        // 탭 두 화면이 IndexedStack에 함께 있어 기본 Hero 태그가 겹친다 → 화면 이동 때 오류. 태그를 따로 준다
+        heroTag: 'fab-new-board',
         onPressed: _addBoard,
         icon: const Icon(Icons.add),
         label: const Text('새 보드'),
