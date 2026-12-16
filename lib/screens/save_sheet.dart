@@ -9,23 +9,21 @@
 // │ S3-7 │ CircularProgressIndicator · ErrorView │ 불러오는 중 · 실패 │ P01 · P09 │
 // AI 추천은 실제 이미지 분석이 아니라 db.json에 미리 써 둔 가짜 응답을 GET으로 받아 보여 준다 (셀프 논증 쟁점 4).
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../data/board_repository.dart';
-import '../data/reference_repository.dart';
 import '../models.dart';
+import '../viewmodels/board_view_model.dart';
+import '../viewmodels/reference_view_model.dart';
 import '../widgets.dart';
 
 /// 저장 시트를 열고, 저장에 성공하면 서버가 돌려준 레퍼런스를 돌려준다 (취소하면 null).
-Future<Reference?> showSaveSheet(
-  BuildContext context,
-  ReferenceRepository references,
-  BoardRepository boards,
-) async {
+Future<Reference?> showSaveSheet(BuildContext context) async {
   final saved = await showModalBottomSheet<Reference>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => SaveSheet(references: references, boards: boards),
+    builder: (_) => const SaveSheet(),
   );
   if (saved != null && context.mounted) {
     showDemoSnackBar(context, '‘${saved.title}’을 보관함에 저장했어요'); // S3-6 결과 알림 (P01)
@@ -34,18 +32,21 @@ Future<Reference?> showSaveSheet(
 }
 
 class SaveSheet extends StatefulWidget {
-  const SaveSheet({super.key, required this.references, required this.boards});
-
-  // 서버 호출은 Repository로만 — 저장(POST)은 references, 보드 · 태그 · AI 유형은 boards
-  final ReferenceRepository references;
-  final BoardRepository boards;
+  const SaveSheet({super.key});
 
   @override
   State<SaveSheet> createState() => _SaveSheetState();
 }
 
 class _SaveSheetState extends State<SaveSheet> {
-  late Future<(List<Board>, List<String>, List<String>)> _future = _load();
+  // AI 추천 유형 — GET /aiTypeSuggestions (쟁점 4: AI는 제안만, 확정은 사용자). 보드 · 태그는 BoardViewModel에서 읽는다.
+  late Future<List<String>> _suggestions;
+
+  @override
+  void initState() {
+    super.initState();
+    _suggestions = context.read<BoardRepository>().fetchTypeSuggestions();
+  }
 
   // Form — 저장 버튼을 누르면 validator가 한 번에 검사한다 (P05 오류 예방)
   final _formKey = GlobalKey<FormState>();
@@ -60,9 +61,8 @@ class _SaveSheetState extends State<SaveSheet> {
   bool _saving = false;
   String? _saveError;
 
-  // 새 태그는 이 레퍼런스에만 붙는다 · 새 보드는 POST /boards로 서버에 만든다
+  // 새 태그는 이 레퍼런스에만 붙는다 · 새 보드는 BoardViewModel이 POST /boards로 만들어 모든 화면에 보인다
   final List<String> _newTags = [];
-  final List<Board> _newBoards = [];
 
   // 새 태그 · 새 보드 이름 입력 창 (AlertDialog)
   Future<String?> _askName(String title, String hint) {
@@ -101,12 +101,9 @@ class _SaveSheetState extends State<SaveSheet> {
     final name = await _askName('새 보드', '예) 졸업 작품 포트폴리오');
     if (!mounted || name == null || name.isEmpty) return;
     try {
-      final board = await widget.boards.createBoard(name, ''); // POST /boards
+      final board = await context.read<BoardViewModel>().createBoard(name, ''); // POST /boards
       if (!mounted) return;
-      setState(() {
-        _newBoards.add(board);
-        _boardId = board.id;
-      });
+      setState(() => _boardId = board.id);
     } catch (_) {
       if (mounted) showDemoSnackBar(context, '‘$name’ 보드를 만들지 못했어요. 서버가 켜져 있는지 확인해 주세요.');
     }
@@ -135,7 +132,8 @@ class _SaveSheetState extends State<SaveSheet> {
       savedAt: DateTime.now().toIso8601String().substring(0, 10), // 2026-12-16
     );
     try {
-      final saved = await widget.references.create(draft);
+      // POST → ReferenceViewModel 목록 맨 앞에 들어가 보관함 · 보드 화면에 바로 보인다
+      final saved = await context.read<ReferenceViewModel>().save(draft);
       if (mounted) Navigator.pop(context, saved);
     } catch (_) {
       if (!mounted) return;
@@ -144,14 +142,6 @@ class _SaveSheetState extends State<SaveSheet> {
         _saveError = '저장하지 못했어요. 입력한 내용은 그대로 있어요 — 서버를 확인하고 다시 눌러 주세요.';
       });
     }
-  }
-
-  Future<(List<Board>, List<String>, List<String>)> _load() async {
-    final boards = await widget.boards.fetchBoards();
-    final tags = await widget.boards.fetchTags();
-    // AI 추천 유형 — GET /aiTypeSuggestions (쟁점 4: AI는 제안만, 확정은 사용자)
-    final suggestedTypes = await widget.boards.fetchTypeSuggestions();
-    return (boards, tags, suggestedTypes);
   }
 
   @override
@@ -172,22 +162,28 @@ class _SaveSheetState extends State<SaveSheet> {
         right: 24,
         bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
       ),
-      child: FutureBuilder<(List<Board>, List<String>, List<String>)>(
-        future: _future,
+      child: FutureBuilder<List<String>>(
+        future: _suggestions,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) {
+          final boardVm = context.watch<BoardViewModel>();
+          // S3-7 불러오는 중 · 실패 (P01 · P09)
+          if (boardVm.loading || snap.connectionState != ConnectionState.done) {
             return const SizedBox(height: 240, child: LoadingView(label: '보드를 불러오는 중…'));
           }
-          if (snap.hasError) {
+          if (boardVm.error != null || snap.hasError) {
             return SizedBox(
               height: 280,
-              child: ErrorView(
-                  onRetry: () => setState(() {
-                        _future = _load(); // { } 블록 — setState가 Future를 돌려받지 않게
-                      })),
+              child: ErrorView(onRetry: () {
+                boardVm.load();
+                setState(() {
+                  _suggestions = context.read<BoardRepository>().fetchTypeSuggestions();
+                });
+              }),
             );
           }
-          final (boards, tags, suggestedTypes) = snap.data!;
+          final boards = boardVm.boards;
+          final tags = boardVm.tags;
+          final suggestedTypes = snap.data ?? const <String>[];
           _boardId ??= boards.isNotEmpty ? boards.first.id : null;
           return SingleChildScrollView(
             child: Form(
@@ -296,7 +292,7 @@ class _SaveSheetState extends State<SaveSheet> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      for (final b in [...boards, ..._newBoards])
+                      for (final b in boards)
                         FilterChip(
                           label: Text(b.name),
                           selected: _boardId == b.id,

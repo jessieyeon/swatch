@@ -1,38 +1,29 @@
-// S-4 보드 목록 (탭) — GET /boards
+// S-4 보드 목록 (탭) — BoardViewModel(보드) + ReferenceViewModel(보드별 개수)를 읽는다
 // │ S4-1 │ AppBar          │ 보드 제목 줄    │ P04 │
-// │ S4-2 │ GridView + Card │ 보드 카드 (2열 · 정사각형 커버) │ P02 · P06 │
-// │ S4-3 │ CircularProgressIndicator · ErrorView · EmptyView │ 3상태 │ P01 · P09 │
+// │ S4-2 │ GridView + Card │ 보드 카드 (2열 · 정사각형 커버 · 레퍼런스 개수) │ P02 · P06 │
+// │ S4-3 │ CircularProgressIndicator · ErrorView · EmptyView │ 4상태 │ P01 · P09 │
 // │ S4-4 │ FloatingActionButton + AlertDialog │ 새 보드 만들기 (POST /boards) │ P03 · P07 │
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../data/board_repository.dart';
-import '../data/reference_repository.dart';
 import '../models.dart';
+import '../viewmodels/board_view_model.dart';
+import '../viewmodels/reference_view_model.dart';
 import '../widgets.dart';
 import 'board_detail_screen.dart';
 
 class BoardsScreen extends StatefulWidget {
-  const BoardsScreen({super.key, required this.references, required this.boards});
-
-  // 서버 호출은 Repository로만 (화면은 http를 모른다)
-  final ReferenceRepository references;
-  final BoardRepository boards;
+  const BoardsScreen({super.key});
 
   @override
   State<BoardsScreen> createState() => _BoardsScreenState();
 }
 
 class _BoardsScreenState extends State<BoardsScreen> {
-  late Future<List<Board>> _future = widget.boards.fetchBoards();
+  // 다시 시도 — 바꾸기는 ViewModel 메서드로만
+  void _reload() => context.read<BoardViewModel>().load();
 
-  // 다시 시도 — setState 안에서 Future를 돌려주면 오류가 나므로 { } 블록으로 대입만 한다
-  void _reload() {
-    setState(() {
-      _future = widget.boards.fetchBoards();
-    });
-  }
-
-  // S4-4 새 보드 만들기 — 이름 · 설명을 입력하면 POST /boards로 만들고 목록을 다시 불러온다
+  // S4-4 새 보드 만들기 — 이름 · 설명을 입력하면 BoardViewModel이 POST /boards로 만들고 목록에 넣는다
   Future<void> _addBoard() async {
     final name = TextEditingController();
     final description = TextEditingController();
@@ -64,9 +55,8 @@ class _BoardsScreenState extends State<BoardsScreen> {
     final boardName = name.text.trim();
     if (!mounted || ok != true || boardName.isEmpty) return;
     try {
-      await widget.boards.createBoard(boardName, description.text.trim()); // POST /boards
+      await context.read<BoardViewModel>().createBoard(boardName, description.text.trim()); // POST /boards
       if (!mounted) return;
-      _reload();
       showDemoSnackBar(context, '‘$boardName’ 보드를 만들었어요');
     } catch (_) {
       if (mounted) showDemoSnackBar(context, '‘$boardName’ 보드를 만들지 못했어요. 서버를 확인해 주세요.');
@@ -83,16 +73,17 @@ class _BoardsScreenState extends State<BoardsScreen> {
         icon: const Icon(Icons.add),
         label: const Text('새 보드'),
       ),
-      body: FutureBuilder<List<Board>>(
-        future: _future,
-        builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) {
+      body: Builder(
+        builder: (context) {
+          final vm = context.watch<BoardViewModel>();
+          // S4-3 로딩 · 오류 · 빈 · 데이터 (P01 · P09)
+          if (vm.loading) {
             return const LoadingView(label: '보드를 불러오는 중…');
           }
-          if (snap.hasError) {
+          if (vm.error != null) {
             return ErrorView(onRetry: _reload);
           }
-          final boards = snap.data ?? const <Board>[];
+          final boards = vm.boards;
           if (boards.isEmpty) {
             return const EmptyView(
               icon: Icons.dashboard_outlined,
@@ -113,11 +104,7 @@ class _BoardsScreenState extends State<BoardsScreen> {
                 mainAxisExtent: cardWidth + 68, // 정사각형 커버 + 이름 · 설명 두 줄
               ),
               itemCount: boards.length,
-              itemBuilder: (context, i) => _BoardCard(
-                board: boards[i],
-                references: widget.references,
-                boards: widget.boards,
-              ),
+              itemBuilder: (context, i) => _BoardCard(board: boards[i]),
             );
           });
         },
@@ -127,10 +114,8 @@ class _BoardsScreenState extends State<BoardsScreen> {
 }
 
 class _BoardCard extends StatelessWidget {
-  const _BoardCard({required this.board, required this.references, required this.boards});
+  const _BoardCard({required this.board});
   final Board board;
-  final ReferenceRepository references;
-  final BoardRepository boards;
 
   @override
   Widget build(BuildContext context) {
@@ -140,11 +125,7 @@ class _BoardCard extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => BoardDetailScreen(
-            board: board,
-            references: references,
-            boards: boards,
-          )),
+          MaterialPageRoute(builder: (_) => BoardDetailScreen(board: board)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -168,7 +149,10 @@ class _BoardCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(board.name, style: t.titleSmall),
-                  Text(board.description,
+                  // 보드에 든 레퍼런스 개수 — 보관함에서 옮기거나 저장하면 바로 바뀐다 (Provider 공유 상태)
+                  Text(
+                      '${context.watch<ReferenceViewModel>().countInBoard(board.id)}개'
+                      '${board.description.isEmpty ? '' : ' · ${board.description}'}',
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall),
                 ],
               ),

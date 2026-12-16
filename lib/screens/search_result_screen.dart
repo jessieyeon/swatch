@@ -5,49 +5,43 @@
 // │ S6-4 │ EmptyView + ActionChip     │ 결과 없음 + 대안 검색어       │ P09 │
 // │ S6-5 │ CircularProgressIndicator · ErrorView │ 찾는 중 · 실패    │ P01 · P09 │
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../data/board_repository.dart';
 import '../data/reference_repository.dart';
+import '../viewmodels/board_view_model.dart';
 import '../models.dart';
 import '../widgets.dart';
 import 'reference_detail.dart';
 
 class SearchResultScreen extends StatefulWidget {
-  const SearchResultScreen({
-    super.key,
-    required this.keyword,
-    required this.references,
-    required this.boards,
-  });
+  const SearchResultScreen({super.key, required this.keyword});
   final String keyword;
-
-  // 서버 호출은 Repository로만 (화면은 http를 모른다)
-  final ReferenceRepository references;
-  final BoardRepository boards;
 
   @override
   State<SearchResultScreen> createState() => _SearchResultScreenState();
 }
 
 class _SearchResultScreenState extends State<SearchResultScreen> {
-  late Future<List<Reference>> _future = widget.references.search(widget.keyword);
-  late final Future<List<String>> _tags = widget.boards.fetchTags();
+  // 검색은 이 화면에서만 쓰는 결과라 ViewModel에 두지 않고 Repository에 바로 묻는다 (GET /references?q=, 읽기만)
+  late Future<List<Reference>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = context.read<ReferenceRepository>().search(widget.keyword);
+  }
 
   // 다시 시도 — setState 안에서 Future를 돌려주면 오류가 나므로 { } 블록으로 대입만 한다
   void _reload() {
     setState(() {
-      _future = widget.references.search(widget.keyword);
+      _future = context.read<ReferenceRepository>().search(widget.keyword);
     });
   }
 
   void _searchAgain(String keyword) {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => SearchResultScreen(
-        keyword: keyword,
-        references: widget.references,
-        boards: widget.boards,
-      )),
+      MaterialPageRoute(builder: (_) => SearchResultScreen(keyword: keyword)),
     );
   }
 
@@ -65,20 +59,18 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
           if (snap.hasError) {
             return ErrorView(onRetry: _reload);
           }
-          final items = snap.data!;
+          final items = snap.data ?? const <Reference>[];
           if (items.isEmpty) {
             // S6-4 결과 없음 + 대안 검색어 — P09 다음 행동을 알려 준다
-            return FutureBuilder<List<String>>(
-              future: _tags,
-              builder: (context, tagSnap) => EmptyView(
-                icon: Icons.search_off,
-                title: '‘${widget.keyword}’와 맞는 레퍼런스가 없어요',
-                message: '저장 이유에 쓴 단어나 아래 태그로 다시 찾아보세요.',
-                actions: [
-                  for (final tag in tagSnap.data ?? const <String>[])
-                    ActionChip(label: Text('#$tag'), onPressed: () => _searchAgain(tag)),
-                ],
-              ),
+            final tags = context.watch<BoardViewModel>().tags; // 대안 검색어 = 내 태그
+            return EmptyView(
+              icon: Icons.search_off,
+              title: '‘${widget.keyword}’와 맞는 레퍼런스가 없어요',
+              message: '저장 이유에 쓴 단어나 아래 태그로 다시 찾아보세요.',
+              actions: [
+                for (final tag in tags)
+                  ActionChip(label: Text('#$tag'), onPressed: () => _searchAgain(tag)),
+              ],
             );
           }
           // S6-3 검색 결과 — 이유 문장을 함께 보여 줘서 왜 나왔는지 알 수 있다 (P06)
@@ -101,8 +93,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                         width: 56,
                         height: 72,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) =>
-                            const SizedBox(width: 56, height: 72)),
+                        errorBuilder: (_, __, ___) => const SizedBox(width: 56, height: 72)),
                   ),
                   title: Text(r.title),
                   subtitle: Text('${r.reason}\n${r.tags.map((e) => '#$e').join(' ')}',

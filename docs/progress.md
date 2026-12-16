@@ -25,3 +25,4 @@
 | 12/16 | `test/save_sheet_test.dart`: validator 3개 + 빈 저장은 막힘 · 제대로 저장하면 POST되고 보관함에 바로 보임 | analyze 0 · test 12 통과 · build web | provider + ViewModel |
 | 12/16 | S1-9 보드로 옮기기를 실제 PATCH로, S4-4 새 보드를 실제 POST로 (데모 SnackBar 문구 제거, 실패 안내 추가) | analyze 0 · test 12 통과 · build web | provider + ViewModel |
 | 12/16 | provider 추가(은서 확인) + `lib/viewmodels/` ReferenceViewModel · BoardViewModel, ViewModel 단위 테스트 5개 | analyze 0 · test 17 통과 · build web | 화면을 ViewModel에 연결 |
+| 12/16 | 화면을 ViewModel에 연결: MultiProvider로 ViewModel 2개를 한 번만 만들고, S-1 · S-3 · S-4 · S-5가 같은 상태를 봄. 보드 카드에 레퍼런스 개수, 생성자로 Repository 넘기던 코드 제거 | analyze 0 · test 17 통과 · build web | 공유 상태 테스트 |
