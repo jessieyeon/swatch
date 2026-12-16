@@ -92,7 +92,7 @@ class FakeBoardRepository implements BoardRepository {
   final List<String> tags;
 
   @override
-  Future<List<Board>> fetchBoards() async => boards;
+  Future<List<Board>> fetchBoards() async => List.of(boards); // 복사본 — 서버처럼 원본을 따로 둔다
 
   @override
   Future<List<String>> fetchTags() async => tags;

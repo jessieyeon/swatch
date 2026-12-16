@@ -24,3 +24,4 @@
 | 12/16 | S-3 저장 시트를 Form으로: 제목 필수 · 이미지 링크 형식 · 저장 이유 10자 이상 validator, 저장하면 POST 후 보관함 다시 불러오기, 실패하면 시트 안에 안내 | analyze 0 · test 7 통과 · build web | provider + ViewModel |
 | 12/16 | `test/save_sheet_test.dart`: validator 3개 + 빈 저장은 막힘 · 제대로 저장하면 POST되고 보관함에 바로 보임 | analyze 0 · test 12 통과 · build web | provider + ViewModel |
 | 12/16 | S1-9 보드로 옮기기를 실제 PATCH로, S4-4 새 보드를 실제 POST로 (데모 SnackBar 문구 제거, 실패 안내 추가) | analyze 0 · test 12 통과 · build web | provider + ViewModel |
+| 12/16 | provider 추가(은서 확인) + `lib/viewmodels/` ReferenceViewModel · BoardViewModel, ViewModel 단위 테스트 5개 | analyze 0 · test 17 통과 · build web | 화면을 ViewModel에 연결 |
