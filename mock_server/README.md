@@ -1,14 +1,15 @@
 # 목업 서버 (json-server) — 스와치 v2
 
-`db.json`의 데이터를 **GET으로만** 앱에 내려 주는 로컬 서버입니다.
-중간고사 안내 5장: json-server에서 `GET`은 **허용**, `POST`/`PUT`/`DELETE` · 저장은 **감점**입니다.
+`db.json`의 데이터를 앱과 주고받는 로컬 서버입니다. 기말에서는 `GET`(읽기) · `POST`(레퍼런스 저장 · 새 보드) · `PATCH`(보드 옮기기)를 씁니다. `DELETE`는 쓰지 않습니다.
+
+> **주의**: `npm start`(`--watch`)로 켠 채 앱에서 저장하면 `db.json` 파일이 실제로 바뀝니다. 테스트하며 생긴 변경은 커밋하지 말고 `git checkout mock_server/db.json`으로 되돌립니다.
 
 ```
 mock_server/
 ├── db.json          # [필수] references 20 · boards 4 · tags 8 · aiTypeSuggestions 2 (개인정보 없음)
 ├── public/images/   # 레퍼런스 이미지 r01–r20 — json-server가 /images/r01.jpg 로 내려 준다
 ├── package.json     # json-server 0.17.4 고정 · "npm start" (= "npm run mock")
-├── api/index.js     # (가산) Vercel 서버리스 함수 — 읽기 전용 GET
+├── api/index.js     # (가산) Vercel 서버리스 함수 — 읽기 전용 GET (배포본에서는 저장이 403으로 막힘)
 └── vercel.json      # (가산) 모든 경로 → api/index.js
 ```
 
@@ -33,7 +34,7 @@ curl http://localhost:3000/boards                     # 보드 4개 — S-4 · S
 curl http://localhost:3000/aiTypeSuggestions          # 유형 AI 추천(미리 쓴 가짜 응답) — S3-2
 ```
 
-- 검색 · 태그 필터 · 보드별 목록은 앱이 아니라 json-server의 GET 쿼리(`q` · `tags_like` · `boardId`)가 처리합니다(앱에 검색 로직 없음).
+- 검색은 json-server의 GET 쿼리(`q`)가 처리합니다. 태그 거르기 · 보드별 목록은 처음 한 번 받은 목록을 ViewModel이 거릅니다(옮기면 바로 반영되도록).
 - 쓰기 요청을 아예 막고 싶으면 `npx json-server --watch db.json --port 3000 --host 0.0.0.0 --read-only`.
 
 ## 2. `db.json` 바꾸기
@@ -47,7 +48,7 @@ curl http://localhost:3000/aiTypeSuggestions          # 유형 AI 추천(미리 
 | 실행 대상 | 주소 | 앱 설정 |
 |---|---|---|
 | Chrome(웹) · macOS · iOS 시뮬레이터 | `http://localhost:3000` | 기본값 |
-| Android 에뮬레이터 | `http://10.0.2.2:3000` | 기본값 — `lib/api.dart`가 Android면 자동으로 바꾼다 |
+| Android 에뮬레이터 | `http://10.0.2.2:3000` | 기본값 — `lib/config.dart`가 Android면 자동으로 바꾼다 |
 | 실기기(폰) | 같은 Wi-Fi PC의 IP | `--dart-define=API_BASE=http://192.168.0.10:3000` |
 
 ## 4. CORS (Flutter 웹)

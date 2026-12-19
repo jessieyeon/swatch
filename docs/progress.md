@@ -12,3 +12,20 @@
 | 12/14 | progress.md 만들고 이번 커밋들 기록 | 문서만 | evidence.md |
 | 12/14 | evidence.md 만들기 (발표 근거 모음) | 문서만 | .gitignore .env 확인 |
 | 12/14 | .gitignore에 .env 추가 (비밀값 커밋 막기) | 문서만 | 12/12 단계: Repository · GET · 4상태 |
+| 12/15 | 서버 주소 · 데모 스위치 · 이미지 주소를 `lib/config.dart` 한 곳으로 (main.dart const 경고 1건도 고침) | analyze 0 · test 3 통과 · build web | ReferenceRepository |
+| 12/15 | `lib/data/reference_repository.dart`: ReferenceRepository(fetchAll · search · fetchByBoard) + Http 구현, 공통 GET은 `http_json.dart` | analyze 0 · test 3 통과 · build web | BoardRepository |
+| 12/15 | `lib/data/board_repository.dart`: BoardRepository(fetchBoards · fetchTags · fetchTypeSuggestions) + Http 구현 | analyze 0 · test 3 통과 · build web | S-1 보관함을 Repository로 + 4상태 |
+| 12/15 | S-1 보관함이 Repository를 생성자로 받음, FutureBuilder를 로딩 · 오류 · 빈 · 데이터 4갈래로 나누고 S1-6 주석 | analyze 0 · test 3 통과 · build web | 나머지 화면 + api.dart 삭제 |
+| 12/15 | S-3 · S-4 · S-5 · S-6도 Repository로 바꾸고 `lib/api.dart` 삭제 (화면에서 http import 0줄) | analyze 0 · test 3 통과 · build web | 가짜 Repository로 4상태 테스트 |
+| 12/15 | 다시 시도 버튼 버그 고침: `setState(() => _future = …)`가 Future를 돌려줘 오류가 나던 것을 { } 블록으로 (화면 5곳) | analyze 0 · test 3 통과 · build web | 가짜 Repository로 4상태 테스트 |
+| 12/15 | `test/fakes.dart`(가짜 Repository) + `test/library_states_test.dart`: S-1 로딩 · 오류(다시 시도) · 빈 · 데이터(태그 거르기) 4개 | analyze 0 · test 7 통과 · build web | 문서 정리(goal 11절 · menu · evidence) |
+| 12/15 | 문서 정리: goal 11절 단계 1 · 2 완료, README 구조에 config · data · test 반영, menu · evidence 한 줄씩 | 문서만 | 13일차: provider 추가 확인 → ViewModel |
+| 12/16 | 모델에 toJson, Repository에 POST(레퍼런스 저장 · 새 보드) · PATCH(보드 옮기기) 추가, 가짜 Repository도 같이 | analyze 0 · test 7 통과 · build web | S-3 저장 시트 Form 검증 + POST |
+| 12/16 | S-3 저장 시트를 Form으로: 제목 필수 · 이미지 링크 형식 · 저장 이유 10자 이상 validator, 저장하면 POST 후 보관함 다시 불러오기, 실패하면 시트 안에 안내 | analyze 0 · test 7 통과 · build web | provider + ViewModel |
+| 12/16 | `test/save_sheet_test.dart`: validator 3개 + 빈 저장은 막힘 · 제대로 저장하면 POST되고 보관함에 바로 보임 | analyze 0 · test 12 통과 · build web | provider + ViewModel |
+| 12/16 | S1-9 보드로 옮기기를 실제 PATCH로, S4-4 새 보드를 실제 POST로 (데모 SnackBar 문구 제거, 실패 안내 추가) | analyze 0 · test 12 통과 · build web | provider + ViewModel |
+| 12/16 | provider 추가(은서 확인) + `lib/viewmodels/` ReferenceViewModel · BoardViewModel, ViewModel 단위 테스트 5개 | analyze 0 · test 17 통과 · build web | 화면을 ViewModel에 연결 |
+| 12/16 | 화면을 ViewModel에 연결: MultiProvider로 ViewModel 2개를 한 번만 만들고, S-1 · S-3 · S-4 · S-5가 같은 상태를 봄. 보드 카드에 레퍼런스 개수, 생성자로 Repository 넘기던 코드 제거 | analyze 0 · test 17 통과 · build web | 공유 상태 테스트 |
+| 12/16 | 보드 탭에서 보드를 누를 때 나던 Hero 태그 중복 오류 고침: 탭 두 개의 FAB(저장 · 새 보드)에 서로 다른 heroTag | analyze 0 · test 17 통과 · build web | 공유 상태 테스트 |
+| 12/16 | `test/shared_state_test.dart`: S-1에서 옮기면 S-4 개수 · S-5 상세가 바로 바뀜(GET 1번), S-4 새 보드 POST | analyze 0 · test 19 통과 · build web | 문서 정리 |
+| 12/16 | 문서 정리: goal 4절 · 11절 단계 3 완료, README 구조(viewmodels · 테스트 · 패키지 2개), mock_server README(POST · PATCH, db.json 변경 주의), menu 체크, evidence 3줄 | 문서만 | 14일차: 디자인 업그레이드 (은서 레퍼런스) |

@@ -9,44 +9,67 @@
 // │ S-5 │ BoardDetailScreen  │ 보드 상세 (쌓기)            │
 // │ S-6 │ SearchResultScreen │ 검색 결과 (쌓기)            │
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import 'data/board_repository.dart';
+import 'data/reference_repository.dart';
 import 'screens/boards_screen.dart';
 import 'screens/library_screen.dart';
+import 'viewmodels/board_view_model.dart';
+import 'viewmodels/reference_view_model.dart';
 
-void main() => runApp(const SwatchApp());
+// 실제 실행은 json-server를 쓰는 Http Repository. 테스트는 가짜 Repository를 넣는다 (test/fakes.dart).
+void main() => runApp(SwatchApp(
+      references: HttpReferenceRepository(),
+      boards: HttpBoardRepository(),
+    ));
 
 class SwatchApp extends StatelessWidget {
-  const SwatchApp({super.key});
+  const SwatchApp({super.key, required this.references, required this.boards});
+
+  // 서버와 이야기하는 곳 — 화면은 이 두 약속(추상 클래스)만 안다
+  final ReferenceRepository references;
+  final BoardRepository boards;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '스와치',
-      debugShowCheckedModeBanner: false,
-      // 배경은 흰색으로 통일 — 이미지 색이 배경 색에 섞이지 않고 그대로 보이게 한다.
-      // 화면 · 제목 줄 · 탭 · 아래 시트 · 대화상자 · 카드가 쓰는 surface 계열을 모두 흰색으로 둔다.
-      // (검색창 · 빈 커버가 쓰는 surfaceContainerHighest만 연한 회색으로 남겨 구분한다)
-      theme: ThemeData(
-        useMaterial3: true,
-        // 한글 글꼴(Noto Sans KR)을 앱에 넣어 쓴다 — 칩 · 버튼 글씨가 잘리지 않게
-        fontFamily: 'NotoSansKR',
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2F5BD3),
-          surface: Colors.white,
-          surfaceContainerLowest: Colors.white,
-          surfaceContainerLow: Colors.white,
-          surfaceContainer: Colors.white,
-          surfaceContainerHigh: Colors.white,
-          surfaceTint: Colors.transparent,
+    // Provider — 화면 위에 ViewModel 두 개를 한 번만 만들어 두고, 아래 모든 화면이 같은 것을 본다.
+    // Repository도 같이 내려 두어 검색 · AI 추천처럼 한 화면에서만 쓰는 읽기는 바로 묻는다.
+    return MultiProvider(
+      providers: [
+        Provider<ReferenceRepository>.value(value: references),
+        Provider<BoardRepository>.value(value: boards),
+        ChangeNotifierProvider(create: (_) => ReferenceViewModel(references)..load()),
+        ChangeNotifierProvider(create: (_) => BoardViewModel(boards)..load()),
+      ],
+      child: MaterialApp(
+        title: '스와치',
+        debugShowCheckedModeBanner: false,
+        // 배경은 흰색으로 통일 — 이미지 색이 배경 색에 섞이지 않고 그대로 보이게 한다.
+        // 화면 · 제목 줄 · 탭 · 아래 시트 · 대화상자 · 카드가 쓰는 surface 계열을 모두 흰색으로 둔다.
+        // (검색창 · 빈 커버가 쓰는 surfaceContainerHighest만 연한 회색으로 남겨 구분한다)
+        theme: ThemeData(
+          useMaterial3: true,
+          // 한글 글꼴(Noto Sans KR)을 앱에 넣어 쓴다 — 칩 · 버튼 글씨가 잘리지 않게
+          fontFamily: 'NotoSansKR',
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF2F5BD3),
+            surface: Colors.white,
+            surfaceContainerLowest: Colors.white,
+            surfaceContainerLow: Colors.white,
+            surfaceContainer: Colors.white,
+            surfaceContainerHigh: Colors.white,
+            surfaceTint: Colors.transparent,
+          ),
+          scaffoldBackgroundColor: Colors.white,
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+          ),
         ),
-        scaffoldBackgroundColor: Colors.white,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.transparent,
-          scrolledUnderElevation: 0,
-        ),
+        home: const AppShell(),
       ),
-      home: const AppShell(),
     );
   }
 }
@@ -70,7 +93,7 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = const [LibraryScreen(), BoardsScreen()];
+    const pages = [LibraryScreen(), BoardsScreen()];
     return LayoutBuilder(builder: (context, c) {
       final wide = c.maxWidth >= 840;
       if (wide) {

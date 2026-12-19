@@ -4,17 +4,19 @@
 // │ S1-3  │ GridView + Card + Image              │ 레퍼런스 카드 (사진만) │ P08 │
 // │ S1-4  │ Card 길게 누르기 + CircleAvatar 체크   │ 선택 모드            │ P07 │
 // │ S1-5  │ BottomAppBar + TextButton            │ 정리 액션바           │ P07 · P03 │
-// │ S1-6  │ CircularProgressIndicator · ErrorView · EmptyView │ 3상태 │ P01 · P09 │
+// │ S1-6  │ CircularProgressIndicator · ErrorView · EmptyView │ 4상태 (로딩 · 오류 · 빈 · 데이터) │ P01 · P09 │
 // │ S1-7  │ FloatingActionButton                 │ 레퍼런스 저장 (+)     │ P07 │
 // │ S1-8  │ AppBar                               │ 보관함 제목 줄 · 선택 제목 줄 │ P01 · P03 │
-// │ S1-9  │ BottomSheet + ListTile               │ 보드로 옮기기 시트     │ P06 │
+// │ S1-9  │ BottomSheet + ListTile               │ 보드로 옮기기 시트 (PATCH) │ P06 │
 // │ S1-10 │ AlertDialog                          │ 삭제 확인             │ P05 │
 // │ S1-11 │ LayoutBuilder + Row                  │ 상세 2단 (넓은 화면)   │ P06 · P07 │
-// │ S1-12 │ SnackBar                             │ 결과 알림 (임의 결과)  │ P01 │
+// │ S1-12 │ SnackBar                             │ 결과 알림 (옮기기는 실제, 삭제는 데모) │ P01 │
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../api.dart';
 import '../models.dart';
+import '../viewmodels/board_view_model.dart';
+import '../viewmodels/reference_view_model.dart';
 import '../widgets.dart';
 import 'reference_detail.dart';
 import 'save_sheet.dart';
@@ -28,12 +30,8 @@ class LibraryScreen extends StatefulWidget {
 }
 
 class _LibraryScreenState extends State<LibraryScreen> {
-  // STATE: 선택한 태그 → 레퍼런스 그리드(S1-3) 다시 불러오기 — 지금은 setState로 화면 표시만
-  String? _tag;
-  late Future<List<Reference>> _future = fetchReferences();
-  late final Future<List<String>> _tags = fetchTags();
-
-  // STATE: 선택 모드 · 선택 목록 → 정리 액션바(S1-5) — v2 이후 상태관리로 구현 (지금은 표시만)
+  // 목록 · 태그 · 고른 태그는 ViewModel(Provider)에 있다. 여기 setState는 이 화면 안 표시만 다룬다.
+  // 선택 모드 · 선택 목록 → 정리 액션바(S1-5) — 이 화면에서만 쓰므로 화면 상태로 둔다
   final Set<String> _selected = {};
   bool get _selecting => _selected.isNotEmpty;
 
@@ -42,14 +40,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   final _searchController = TextEditingController();
 
-  void _reload() => setState(() => _future = fetchReferences(tag: _tag));
+  // 다시 시도 — 바꾸기는 ViewModel 메서드로만
+  void _reload() => context.read<ReferenceViewModel>().load();
 
-  void _selectTag(String? tag) {
-    setState(() {
-      _tag = tag;
-      _future = fetchReferences(tag: tag);
-    });
-  }
+  // S1-2 태그 칩 — 고른 태그도 ViewModel에 둔다
+  void _selectTag(String? tag) => context.read<ReferenceViewModel>().selectTag(tag);
+
+  // S1-7 저장 → S-3 저장 시트. 저장하면 ViewModel 목록이 바뀌어 보관함에 바로 보인다
+  Future<void> _openSave() => showSaveSheet(context);
 
   void _toggle(Reference r) {
     setState(() {
@@ -80,25 +78,22 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
-  // S1-9 보드로 옮기기 시트 — 보드 목록(GET /boards)에서 고르면 SnackBar로만 결과를 보여 준다 (임의 결과)
+  // S1-9 보드로 옮기기 시트 — BoardViewModel의 보드 목록에서 고르면 ViewModel이 PATCH로 boardId를 바꾼다
   Future<void> _moveToBoard() async {
     final count = _selected.length;
     final board = await showModalBottomSheet<Board>(
       context: context,
       showDragHandle: true,
-      builder: (context) => FutureBuilder<List<Board>>(
-        future: fetchBoards(),
-        builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) {
+      builder: (context) => Builder(
+        builder: (context) {
+          final boardVm = context.watch<BoardViewModel>();
+          if (boardVm.loading) {
             return const SizedBox(height: 200, child: LoadingView(label: '보드를 불러오는 중…'));
           }
-          if (snap.hasError) {
-            return SizedBox(
-              height: 240,
-              child: ErrorView(onRetry: () => Navigator.pop(context)),
-            );
+          if (boardVm.error != null) {
+            return SizedBox(height: 240, child: ErrorView(onRetry: boardVm.load));
           }
-          final boards = snap.data!;
+          final boards = boardVm.boards;
           return ListView(
             shrinkWrap: true,
             children: [
@@ -121,8 +116,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
       ),
     );
     if (!mounted || board == null) return;
-    setState(_selected.clear);
-    showDemoSnackBar(context, '$count개를 ‘${board.name}’ 보드로 옮겼어요 (데모 — 실제로 저장하지 않음)');
+    try {
+      // PATCH /references/:id — boardId만 바뀌고 저장 이유 · 태그는 그대로 남는다
+      await context.read<ReferenceViewModel>().moveToBoard(_selected.toList(), board.id);
+      if (!mounted) return;
+      setState(_selected.clear);
+      showDemoSnackBar(context, '$count개를 ‘${board.name}’ 보드로 옮겼어요'); // S1-12 (P01)
+    } catch (_) {
+      // 실패하면 선택을 그대로 두어 바로 다시 시도할 수 있게 한다 (P09)
+      if (mounted) showDemoSnackBar(context, '보드로 옮기지 못했어요. 서버를 확인하고 다시 시도해 주세요.');
+    }
   }
 
   // S1-10 삭제 확인 — 확인 대화상자 후 SnackBar로만 결과를 보여 준다 (P03 · P05)
@@ -189,7 +192,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
         floatingActionButton: _selecting
             ? null
             : FloatingActionButton.extended(
-                onPressed: () => showSaveSheet(context),
+                // 탭 두 화면이 IndexedStack에 함께 있어 기본 Hero 태그가 겹친다 → 화면 이동 때 오류. 태그를 따로 준다
+                heroTag: 'fab-save',
+                onPressed: () => _openSave(),
                 icon: const Icon(Icons.add),
                 label: const Text('저장'),
               ),
@@ -247,10 +252,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
         // S1-2 태그 칩 — P06 태그를 기억하지 않고 고른다
         SizedBox(
           height: 48,
-          child: FutureBuilder<List<String>>(
-            future: _tags,
-            builder: (context, snap) {
-              final tags = snap.data ?? const <String>[];
+          // 태그 목록은 BoardViewModel에서 읽기만 한다
+          child: Builder(
+            builder: (context) {
+              final tags = context.watch<BoardViewModel>().tags;
               return ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -259,7 +264,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
                       label: const Text('전체'),
-                      selected: _tag == null,
+                      selected: context.watch<ReferenceViewModel>().tag == null,
                       onSelected: (_) => _selectTag(null),
                     ),
                   ),
@@ -268,8 +273,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       padding: const EdgeInsets.only(right: 8),
                       child: FilterChip(
                         label: Text(t),
-                        selected: _tag == t,
-                        onSelected: (_) => _selectTag(_tag == t ? null : t),
+                        selected: context.watch<ReferenceViewModel>().tag == t,
+                        onSelected: (_) => _selectTag(
+                            context.read<ReferenceViewModel>().tag == t ? null : t),
                       ),
                     ),
                 ],
@@ -278,29 +284,34 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ),
         ),
         Expanded(
-          child: FutureBuilder<List<Reference>>(
-            future: _future,
-            builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) {
-                return const LoadingView(label: '보관함을 불러오는 중…'); // S1-6 P01
+          // ReferenceViewModel 하나를 S-1 · S-4 · S-5가 같이 본다 — 여기서는 읽기만
+          child: Builder(
+            builder: (context) {
+              final vm = context.watch<ReferenceViewModel>();
+              final tag = vm.tag;
+              // S1-6 4상태 — 지금 무슨 일이 일어나는지 항상 화면에 보인다 (P01 · P09)
+              // ① 로딩: 응답을 기다리는 중
+              if (vm.loading) {
+                return const LoadingView(label: '보관함을 불러오는 중…');
               }
-              if (snap.hasError) {
-                return ErrorView(onRetry: _reload); // S1-6 P09
+              // ② 오류: 서버가 꺼졌거나 응답이 이상함 → 다시 시도
+              if (vm.error != null) {
+                return ErrorView(onRetry: _reload);
               }
-              final items = snap.data!;
+              final items = vm.items;
+              // ③ 빈 상태: 성공했지만 0개 → 다음 행동(첫 저장)을 알려 준다
               if (items.isEmpty) {
-                // S1-6 빈 상태 — P01 · P09
                 return EmptyView(
                   icon: Icons.collections_bookmark_outlined,
-                  title: _tag == null ? '아직 모은 레퍼런스가 없어요' : '‘$_tag’ 태그의 레퍼런스가 없어요',
+                  title: tag == null ? '아직 모은 레퍼런스가 없어요' : '‘$tag’ 태그의 레퍼런스가 없어요',
                   message: '마음에 드는 디자인을 저장하면서 좋은 이유를 남겨 보세요.',
                   actions: [
                     FilledButton.icon(
-                      onPressed: () => showSaveSheet(context),
+                      onPressed: () => _openSave(),
                       icon: const Icon(Icons.add),
                       label: const Text('첫 레퍼런스 저장'),
                     ),
-                    if (_tag != null)
+                    if (tag != null)
                       OutlinedButton(
                         onPressed: () => _selectTag(null),
                         child: const Text('전체 보기'),
@@ -308,6 +319,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   ],
                 );
               }
+              // ④ 데이터
               // S1-3 레퍼런스 카드 — 사진만 (P08), 내가 저장한 것만 (추천 · 광고 없음)
               return ReferenceGrid(
                 items: items,
