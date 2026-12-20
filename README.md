@@ -97,7 +97,7 @@ swatch/
 │       ├── boards_screen.dart         # B-1 보드 목록 — 사진 3장 꽂힌 보드 카드, 새 보드
 │       ├── board_detail_screen.dart   # B-2 보드 갤러리 — 흑백 UI, 티켓 카드 넘겨 보기 · 뒤집기
 │       ├── library_screen.dart        # L-1 보관함 — 레퍼런스 + 메모, 종류 · 태그 칩, 4상태
-│       ├── export_screen.dart         # L-2 내보내기 — 다크패턴 예시 ✕/○ 토글
+│       ├── share_sheet.dart           # M-2 공유 시트 — 다크패턴 예시(특정옵션 사전선택) ✕/○ 토글
 │       ├── save_sheet.dart            # M-1 저장 시트 — 사진첩 · AI 제안 · POST
 │       └── reference_detail.dart      # 넓은 화면 오른쪽 2단 상세 (v1 S-2)
 ├── test/
@@ -108,7 +108,6 @@ swatch/
 │   ├── gallery_test.dart         # B-2 넘기기 · 뒤집기 · Reduce Motion
 │   ├── save_sheet_test.dart      # M-1 입력 확인 · POST · 사진첩 · AI 제안
 │   ├── save_suggestions_test.dart# M1-3 AI 제안 규칙
-│   ├── export_test.dart          # L-2 ✕ 4단계 · ○ 한 번
 │   ├── pixel_icon_test.dart      # 픽셀 아이콘 격자
 │   ├── view_models_test.dart     # ViewModel 단위 테스트
 │   └── shared_state_test.dart    # Provider 공유 상태 (옮기기 PATCH · 새 보드 POST)
@@ -140,9 +139,9 @@ v2(기말) 기준. 요소 표는 `docs/디자인가이드.md` 0절.
 | H-1 | 홈 | `lib/screens/home_screen.dart` | 첫 화면 · 탭 | H1-1 ~ H1-6 · A-1 |
 | H-2 | 찾은 레퍼런스 | `lib/screens/search_result_screen.dart` | 쌓기(push) | (v1 S6) |
 | B-1 | 보드 목록 | `lib/screens/boards_screen.dart` | 탭 | B1-1 ~ B1-3 |
-| B-2 | 보드 갤러리 | `lib/screens/board_detail_screen.dart` | 쌓기(push) | B2-1 ~ B2-6 |
+| B-2 | 보드 갤러리 | `lib/screens/board_detail_screen.dart` | 쌓기(push) | B2-1 ~ B2-8 |
 | L-1 | 보관함 | `lib/screens/library_screen.dart` | 탭 | L1-1 ~ L1-5 |
-| L-2 | 내보내기 (다크패턴 예시) | `lib/screens/export_screen.dart` | 쌓기(push) | L2-1 ~ L2-3 |
+| M-2 | 공유 시트 (다크패턴 예시) | `lib/screens/share_sheet.dart` | 덮기(bottom sheet) | M2-1 ~ M2-4 |
 | M-1 | 저장 시트 | `lib/screens/save_sheet.dart` | 덮기(modal) | M1-0 ~ M1-6 |
 
 ## 4. 데모 영상 · 배포

@@ -23,5 +23,5 @@
 - [x] 3층 구조 — View / ViewModel(`lib/viewmodels/`) / Repository(`lib/data/`) (12/16)
 - [x] 도메인: Place → Reference(레퍼런스) · Board(보드)
 - [x] 서버: `server/` 대신 기존 `mock_server/` 유지
-- [ ] 다크패턴 예시 유형: 취소 · 탈퇴 방해 (L-2 내보내기)
+- [x] 다크패턴 예시 유형: 특정옵션 사전선택 (M-2 공유 시트) — 12/20 취소 · 탈퇴 방해(L-2 내보내기)에서 바꿈
 - [ ] AI 기능 답변: 보드 · 키워드 제안
