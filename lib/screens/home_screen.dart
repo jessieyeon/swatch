@@ -241,9 +241,13 @@ class _AiHint extends StatelessWidget {
     var ai = false;
     if (home.userPicked) {
       message = '‘${home.mode!.label}’로 보낼게요. 칩을 한 번 더 누르면 AI에게 맡겨요.';
+    } else if (home.thinking) {
+      ai = true;
+      message = 'AI가 고르는 중…';
     } else if (home.aiMode != null) {
       ai = true;
-      message = '‘${home.aiMode!.label}’ 같아요. 다르면 + 를 눌러 바꿔 주세요.';
+      // 지금 AI는 준비된 답이라는 것을 숨기지 않는다 (발표 · 리뷰에서도 같은 설명)
+      message = '‘${home.aiMode!.label}’ 같아요 (준비된 답). 다르면 + 를 눌러 바꿔 주세요.';
     } else {
       message = '적으면 AI가 찾기 · 저장 · 메모 중 하나를 먼저 골라 드려요.';
     }

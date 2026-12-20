@@ -39,3 +39,4 @@
 | 12/20 | M-1 저장 시트: 사진첩에서 고르기(image_picker, data URL 저장) · 왜 좋았나요? · AI 제안(보드 · 키워드 · 유형, 눌러야 반영) · 저장 도토리 애니메이션, 고른 칩 글씨 색 고침, 테스트 3개 | analyze 0 · test 29 · build web 성공 · 웹 캡처 확인 | L-2 다크패턴 내보내기 |
 | 12/20 | L-2 내보내기: '다크패턴 예시' 표시 + ✕/○ 토글. ✕ 4단계(죄책감 · 필수 설문 · 7일 대기 · 끝), ○ 한 번에 내보내기(데모). 보관함 '내보내기' 버튼, 테스트 2개 | analyze 0 · test 31 · build web 성공 · 웹 캡처 확인 | PR · 실기기 확인 |
 | 12/20 | README 폴더 구조 · 화면 표를 v2(H · B · L · M)로, mock_server README에 /memos 추가 | 문서만 | PR · 실기기 확인 |
+| 12/20 | 결정 AI 자리(AiRepository) 추가: 지금은 준비된 답(PreparedAiRepository) + 'AI가 고르는 중…' 로딩, 화면에 '(준비된 답)' 표시. 실제 AI는 이 Repository만 바꾸면 됨. 테스트 1개 | analyze 0 · test 32 · build web 성공 | 폰 데모 · 사용자 리뷰 |

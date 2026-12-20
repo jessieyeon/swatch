@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swatch_v2/main.dart';
+import 'package:swatch_v2/data/ai_repository.dart';
 import 'package:swatch_v2/viewmodels/home_view_model.dart';
 
 import 'fakes.dart';
@@ -22,6 +23,19 @@ void main() {
       expect(vm.mode, HomeMode.memo);
       vm.pick(HomeMode.memo);
       expect(vm.mode, HomeMode.find);
+    });
+
+    test('AI 자리: 고르는 동안 생각 중, 끝나면 준비된 답', () async {
+      final vm = HomeViewModel(
+        ai: const PreparedAiRepository(thinkTime: Duration(milliseconds: 20)),
+        debounce: Duration.zero,
+      )..setText('따뜻한 포스터 뭐 있었지?');
+      expect(vm.aiMode, isNull); // 아직 답 없음
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      expect(vm.thinking, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(vm.thinking, isFalse);
+      expect(vm.aiMode, HomeMode.find);
     });
   });
 

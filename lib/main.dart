@@ -10,6 +10,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'data/ai_repository.dart';
 import 'data/board_repository.dart';
 import 'data/memo_repository.dart';
 import 'data/photo_source.dart';
@@ -29,6 +30,7 @@ void main() => runApp(SwatchApp(
       references: HttpReferenceRepository(),
       boards: HttpBoardRepository(),
       memos: HttpMemoRepository(),
+      ai: const PreparedAiRepository(),
     ));
 
 class SwatchApp extends StatelessWidget {
@@ -38,6 +40,7 @@ class SwatchApp extends StatelessWidget {
     required this.boards,
     required this.memos,
     this.photos,
+    this.ai,
   });
 
   // 서버와 이야기하는 곳 — 화면은 이 세 약속(추상 클래스)만 안다
@@ -47,6 +50,9 @@ class SwatchApp extends StatelessWidget {
 
   /// M1-1 사진첩 — 테스트는 가짜를 넣는다. 없으면 image_picker를 쓰는 실제 구현
   final PhotoSource? photos;
+
+  /// 결정 AI — 지금은 준비된 답(PreparedAiRepository). 테스트는 null(로딩 없이 규칙)을 넣는다
+  final AiRepository? ai;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +66,7 @@ class SwatchApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ReferenceViewModel(references)..load()),
         ChangeNotifierProvider(create: (_) => BoardViewModel(boards)..load()),
         ChangeNotifierProvider(create: (_) => MemoViewModel(memos)..load()),
-        ChangeNotifierProvider(create: (_) => HomeViewModel()),
+        ChangeNotifierProvider(create: (_) => HomeViewModel(ai: ai)),
       ],
       child: MaterialApp(
         title: '스와치',
