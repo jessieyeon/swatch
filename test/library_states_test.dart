@@ -59,4 +59,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ReferenceCard), findsOneWidget);
   });
+
+  testWidgets('L1-6 선택 버튼: 눌러서 카드 2개를 고르면 정리 액션바', (tester) async {
+    await tester.pumpWidget(_app(FakeReferenceRepository(seed: sampleReferences)));
+    await tester.pumpAndSettle();
+    await openTab(tester, '보관함');
+
+    await tester.tap(find.widgetWithText(OutlinedButton, '선택'));
+    await tester.pumpAndSettle();
+    expect(find.text('0개 선택'), findsOneWidget);
+
+    await tester.tap(find.byType(ReferenceCard).first);
+    await tester.tap(find.byType(ReferenceCard).last);
+    await tester.pumpAndSettle();
+    expect(find.text('2개 선택'), findsOneWidget);
+    expect(find.text('보드로 옮기기'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('선택 취소'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(OutlinedButton, '선택'), findsOneWidget);
+  });
 }

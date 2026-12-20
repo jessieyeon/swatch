@@ -4,6 +4,7 @@
 // │ L1-3  │ ChoiceChip + FilterChip              │ 종류 칩(전체 · 레퍼런스 · 메모) + 태그 칩 │ P06 │
 // │ L1-4  │ GridView + 사진 카드 · 메모 카드      │ 2열 그리드           │ P08 │
 // │ L1-5  │ LoadingView · ErrorView · EmptyView  │ 4상태                │ P01 · P09 │
+// │ L1-6  │ OutlinedButton                       │ 선택 → 여러 개 고르기  │ P07 │
 // v1(S-1)에서 이어 온 요소 — 번호는 v1 표 그대로 둔다
 // │ S1-4  │ Card 길게 누르기 + CircleAvatar 체크   │ 선택 모드            │ P07 │
 // │ S1-5  │ BottomAppBar + TextButton            │ 정리 액션바           │ P07 · P03 │
@@ -40,7 +41,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
   // 목록 · 태그 · 고른 태그는 ViewModel(Provider)에 있다. 여기 setState는 이 화면 안 표시만 다룬다.
   // 선택 모드 · 선택 목록 → 정리 액션바(S1-5) — 이 화면에서만 쓰므로 화면 상태로 둔다
   final Set<String> _selected = {};
-  bool get _selecting => _selected.isNotEmpty;
+  // L1-6 '선택' 버튼으로 들어온 선택 모드 — 길게 누르기를 몰라도 여러 개를 고를 수 있게 (P07)
+  bool _selectMode = false;
+  bool get _selecting => _selectMode || _selected.isNotEmpty;
+
+  void _endSelect() => setState(() {
+        _selectMode = false;
+        _selected.clear();
+      });
 
   // STATE: 넓은 화면에서 오른쪽 2단에 보여 줄 레퍼런스
   Reference? _focused;
@@ -143,7 +151,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           .read<ReferenceViewModel>()
           .moveToBoard(_selected.toList(), board.id);
       if (!mounted) return;
-      setState(_selected.clear);
+      _endSelect();
       showDemoSnackBar(
           context, '$count개를 ‘${board.name}’ 보드로 옮겼어요'); // S1-12 (P01)
     } catch (_) {
@@ -173,7 +181,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       ),
     );
     if (!mounted || ok != true) return;
-    setState(_selected.clear);
+    _endSelect();
     showDemoSnackBar(context, '$count개를 지웠어요 (데모 — 실제로 지우지 않음)');
   }
 
@@ -195,7 +203,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 leading: IconButton(
                   icon: const Icon(Icons.close),
                   tooltip: '선택 취소',
-                  onPressed: () => setState(_selected.clear),
+                  onPressed: _endSelect,
                 ),
                 title: Text('${_selected.length}개 선택'),
               )
@@ -213,6 +221,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             ?.copyWith(fontWeight: FontWeight.w700)),
                   ],
                 ),
+                // L1-6 여러 개 선택 → 정리 액션바(보드로 옮기기 · 삭제)
+                actions: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: OutlinedButton.icon(
+                      onPressed: () => setState(() => _selectMode = true),
+                      icon: const Icon(Icons.check_circle_outline, size: 18),
+                      label: const Text('선택'),
+                    ),
+                  ),
+                ],
               ),
         // S1-11 상세 2단 (넓은 화면)
         body: wide
