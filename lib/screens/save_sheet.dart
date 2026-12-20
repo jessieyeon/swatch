@@ -18,12 +18,13 @@ import '../viewmodels/reference_view_model.dart';
 import '../widgets.dart';
 
 /// 저장 시트를 열고, 저장에 성공하면 서버가 돌려준 레퍼런스를 돌려준다 (취소하면 null).
-Future<Reference?> showSaveSheet(BuildContext context) async {
+/// H-1 홈에서 열면 입력창의 글을 [initialText]로 넘긴다 — 링크면 이미지 링크 칸, 아니면 저장 이유 칸에 넣는다.
+Future<Reference?> showSaveSheet(BuildContext context, {String initialText = ''}) async {
   final saved = await showModalBottomSheet<Reference>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => const SaveSheet(),
+    builder: (_) => SaveSheet(initialText: initialText),
   );
   if (saved != null && context.mounted) {
     showDemoSnackBar(context, '‘${saved.title}’을 보관함에 저장했어요'); // S3-6 결과 알림 (P01)
@@ -32,7 +33,9 @@ Future<Reference?> showSaveSheet(BuildContext context) async {
 }
 
 class SaveSheet extends StatefulWidget {
-  const SaveSheet({super.key});
+  const SaveSheet({super.key, this.initialText = ''});
+
+  final String initialText;
 
   @override
   State<SaveSheet> createState() => _SaveSheetState();
@@ -46,6 +49,12 @@ class _SaveSheetState extends State<SaveSheet> {
   void initState() {
     super.initState();
     _suggestions = context.read<BoardRepository>().fetchTypeSuggestions();
+    final t = widget.initialText.trim();
+    if (t.startsWith('http')) {
+      _link.text = t;
+    } else {
+      _reason.text = t;
+    }
   }
 
   // Form — 저장 버튼을 누르면 validator가 한 번에 검사한다 (P05 오류 예방)

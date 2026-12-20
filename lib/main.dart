@@ -1,36 +1,42 @@
-// 스와치 v2 — 실제 앱 v2의 UI 프로토타입.
-// 보이기는 동작하는 것처럼, 실제 동작(저장 · 로그인 · 결제)은 구현하지 않는다.
+// 스와치 v2 (기말) — 탭 3개(홈 H · 보드 B · 보관함 L) + 시트(M). 디자인 가이드 0절.
 //
-// 화면 목록 (디자인 가이드 · 기획 노트 5단계와 같은 번호)
-// │ S-1 │ LibraryScreen      │ 보관함 (홈, 탭)            │
-// │ S-2 │ ReferenceDetail    │ 레퍼런스 상세 (쌓기/2단)    │
-// │ S-3 │ SaveSheet          │ 저장 시트 (덮기)            │
-// │ S-4 │ BoardsScreen       │ 보드 목록 (탭)              │
-// │ S-5 │ BoardDetailScreen  │ 보드 상세 (쌓기)            │
-// │ S-6 │ SearchResultScreen │ 검색 결과 (쌓기)            │
+// 화면 목록
+// │ H-1 │ HomeScreen         │ 홈 (탭, 첫 화면)            │
+// │ H-2 │ SearchResultScreen │ 찾은 레퍼런스 (쌓기)        │
+// │ B-1 │ BoardsScreen       │ 보드 목록 (탭)              │
+// │ B-2 │ BoardDetailScreen  │ 보드 갤러리 (쌓기, 흑백 UI) │
+// │ L-1 │ LibraryScreen      │ 보관함 (탭)                 │
+// │ M-1 │ SaveSheet          │ 저장 시트 (덮기)            │
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'data/board_repository.dart';
+import 'data/memo_repository.dart';
 import 'data/reference_repository.dart';
+import 'pixel_icon.dart';
 import 'screens/boards_screen.dart';
-import 'theme.dart';
+import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
+import 'theme.dart';
 import 'viewmodels/board_view_model.dart';
+import 'viewmodels/home_view_model.dart';
+import 'viewmodels/memo_view_model.dart';
 import 'viewmodels/reference_view_model.dart';
 
 // 실제 실행은 json-server를 쓰는 Http Repository. 테스트는 가짜 Repository를 넣는다 (test/fakes.dart).
 void main() => runApp(SwatchApp(
       references: HttpReferenceRepository(),
       boards: HttpBoardRepository(),
+      memos: HttpMemoRepository(),
     ));
 
 class SwatchApp extends StatelessWidget {
-  const SwatchApp({super.key, required this.references, required this.boards});
+  const SwatchApp({super.key, required this.references, required this.boards, required this.memos});
 
-  // 서버와 이야기하는 곳 — 화면은 이 두 약속(추상 클래스)만 안다
+  // 서버와 이야기하는 곳 — 화면은 이 세 약속(추상 클래스)만 안다
   final ReferenceRepository references;
   final BoardRepository boards;
+  final MemoRepository memos;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +48,8 @@ class SwatchApp extends StatelessWidget {
         Provider<BoardRepository>.value(value: boards),
         ChangeNotifierProvider(create: (_) => ReferenceViewModel(references)..load()),
         ChangeNotifierProvider(create: (_) => BoardViewModel(boards)..load()),
+        ChangeNotifierProvider(create: (_) => MemoViewModel(memos)..load()),
+        ChangeNotifierProvider(create: (_) => HomeViewModel()),
       ],
       child: MaterialApp(
         title: '스와치',
@@ -54,7 +62,8 @@ class SwatchApp extends StatelessWidget {
   }
 }
 
-/// 탭 뼈대 — A-1 NavigationBar(폰) · A-2 NavigationRail(창 너비 840 이상) (적응형, P04)
+/// 탭 뼈대 — A-1 탭 막대: 글자 없이 픽셀 타일 42px, 지금 탭은 아래 점, 배경 없음 (P04 같은 자리)
+/// 창 너비 840 이상이면 같은 타일을 왼쪽 세로로 놓는다 (적응형)
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -66,58 +75,113 @@ class _AppShellState extends State<AppShell> {
   // 화면 안 표시만 바꾸는 setState (허용) — 선택된 탭
   int _index = 0;
 
-  static const _destinations = [
-    (icon: Icons.collections_bookmark_outlined, selected: Icons.collections_bookmark, label: '보관함'),
-    (icon: Icons.dashboard_outlined, selected: Icons.dashboard, label: '보드'),
+  static const _tabs = [
+    (glyph: PixelGlyph.find, label: '홈'),
+    (glyph: PixelGlyph.board, label: '보드'),
+    (glyph: PixelGlyph.acorn, label: '보관함'),
   ];
+
+  List<Widget> _buttons() => [
+        for (var i = 0; i < _tabs.length; i++)
+          _TabButton(
+            glyph: _tabs[i].glyph,
+            label: _tabs[i].label,
+            selected: i == _index,
+            onTap: () => setState(() => _index = i),
+          ),
+      ];
 
   @override
   Widget build(BuildContext context) {
-    const pages = [LibraryScreen(), BoardsScreen()];
+    const pages = [HomeScreen(), BoardsScreen(), LibraryScreen()];
     return LayoutBuilder(builder: (context, c) {
       final wide = c.maxWidth >= 840;
+      final body = IndexedStack(index: _index, children: pages);
       if (wide) {
         return Scaffold(
           body: Row(
             children: [
-              NavigationRail(
-                selectedIndex: _index,
-                onDestinationSelected: (i) => setState(() => _index = i),
-                labelType: NavigationRailLabelType.all,
-                leading: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Text('스와치', style: TextStyle(fontWeight: FontWeight.bold)),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                  child: Column(
+                    children: [
+                      for (final b in _buttons()) ...[b, const SizedBox(height: 20)],
+                    ],
+                  ),
                 ),
-                destinations: [
-                  for (final d in _destinations)
-                    NavigationRailDestination(
-                      icon: Icon(d.icon),
-                      selectedIcon: Icon(d.selected),
-                      label: Text(d.label),
-                    ),
-                ],
               ),
-              const VerticalDivider(width: 1),
-              Expanded(child: IndexedStack(index: _index, children: pages)),
+              Expanded(child: body),
             ],
           ),
         );
       }
       return Scaffold(
-        body: IndexedStack(index: _index, children: pages),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: [
-            for (final d in _destinations)
-              NavigationDestination(
-                icon: Icon(d.icon),
-                selectedIcon: Icon(d.selected),
-                label: d.label,
-              ),
-          ],
+        body: body,
+        // 흰 배경 없이 종이색 위에 타일만 놓는다
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (final (i, b) in _buttons().indexed) ...[
+                  if (i > 0) const SizedBox(width: 28),
+                  b,
+                ],
+              ],
+            ),
+          ),
         ),
       );
     });
+  }
+}
+
+/// A-1 탭 버튼 하나 — 픽셀 타일 + 지금 탭이면 아래 점. 글자가 없으니 Tooltip · Semantics로 이름을 준다.
+class _TabButton extends StatelessWidget {
+  const _TabButton({
+    required this.glyph,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final PixelGlyph glyph;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 32,
+          child: SizedBox(
+            width: 52,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PixelTile(glyph, size: 42),
+                const SizedBox(height: 6),
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: selected ? SwatchColors.ink : Colors.transparent,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -33,3 +33,4 @@
 | 12/20 | goal 4절 화면 표 · 7~9절과 menu를 v2 화면 번호로 맞춤, 핀 · 공유 · 기록은 이번 범위에서 뺀 것으로 기록 | 문서만 | 테마 · 픽셀 아이콘 |
 | 12/20 | v2 색 · 글꼴 테마(theme.dart) 추가, Space Mono 글꼴 | analyze 0 · test 19 · build web 성공 | 픽셀 아이콘 |
 | 12/20 | 픽셀 아이콘 8개(PixelIcon · PixelTile) CustomPainter로 추가 + 테스트 2개 | analyze 0 · test 21 · build web 성공 | 탭 3개 골격 + 홈 |
+| 12/20 | H-1 홈(입력창 · + 옵션 · 결정 AI 안내 · 메모 POST /memos) + 탭 3개 픽셀 타일(A-1), Memo 모델 · Repository · ViewModel, 테스트 3개 | analyze 0 · test 24 · build web 성공 | 보드 목록 · 보관함 새 디자인 |

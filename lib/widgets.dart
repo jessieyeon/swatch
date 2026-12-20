@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'models.dart';
+import 'theme.dart';
 
 /// S1-6 불러오는 중 — P01 시스템 상태의 가시성
 class LoadingView extends StatelessWidget {
@@ -222,4 +223,22 @@ void showDemoSnackBar(BuildContext context, String message) {
       content: Text(message),
       behavior: SnackBarBehavior.floating,
     ));
+}
+
+/// AI 생성물 표시 (AGENTS.md 5절) — AI가 고르거나 제안한 것 옆에 붙인다
+class AiBadge extends StatelessWidget {
+  const AiBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: SwatchColors.aiBg,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: const Text('AI',
+          style: TextStyle(color: SwatchColors.aiInk, fontSize: 11, fontWeight: FontWeight.w700)),
+    );
+  }
 }

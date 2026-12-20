@@ -38,8 +38,10 @@ void main() {
 
   testWidgets('빈 채로 저장하면 안내가 보이고 서버에 보내지 않는다', (tester) async {
     final refs = FakeReferenceRepository(seed: sampleReferences);
-    await tester.pumpWidget(SwatchApp(references: refs, boards: FakeBoardRepository()));
+    await tester.pumpWidget(
+        SwatchApp(references: refs, boards: FakeBoardRepository(), memos: FakeMemoRepository()));
     await tester.pumpAndSettle();
+    await openTab(tester, '보관함');
 
     await tester.tap(find.widgetWithText(FloatingActionButton, '저장'));
     await tester.pumpAndSettle();
@@ -52,8 +54,10 @@ void main() {
 
   testWidgets('제대로 적고 저장하면 POST되고 보관함에 바로 보인다', (tester) async {
     final refs = FakeReferenceRepository(seed: sampleReferences);
-    await tester.pumpWidget(SwatchApp(references: refs, boards: FakeBoardRepository()));
+    await tester.pumpWidget(
+        SwatchApp(references: refs, boards: FakeBoardRepository(), memos: FakeMemoRepository()));
     await tester.pumpAndSettle();
+    await openTab(tester, '보관함');
     expect(find.byType(ReferenceCard), findsNWidgets(2));
 
     await tester.tap(find.widgetWithText(FloatingActionButton, '저장'));

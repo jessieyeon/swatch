@@ -2,7 +2,10 @@
 // 출처: 교수 스타터 test/fakes.dart 방식(seed 목록 · fail 스위치)을 스와치 Repository에 맞게 고침.
 import 'dart:async';
 
+import 'package:flutter_test/flutter_test.dart';
+
 import 'package:swatch_v2/data/board_repository.dart';
+import 'package:swatch_v2/data/memo_repository.dart';
 import 'package:swatch_v2/data/reference_repository.dart';
 import 'package:swatch_v2/models.dart';
 
@@ -137,3 +140,34 @@ const sampleReferences = [
 const sampleBoards = [
   Board(id: 'b1', name: '포트폴리오', description: '첫 화면 레이아웃', coverUrl: ''),
 ];
+
+class FakeMemoRepository implements MemoRepository {
+  FakeMemoRepository({List<Memo>? seed, this.fail = false}) : memos = [...?seed];
+
+  final List<Memo> memos;
+  bool fail;
+
+  @override
+  Future<List<Memo>> fetchAll() async {
+    if (fail) throw Exception('가짜 서버 오류');
+    return List.of(memos);
+  }
+
+  @override
+  Future<Memo> create(String text, String createdAt) async {
+    if (fail) throw Exception('가짜 서버 오류');
+    final memo = Memo(id: 'm${memos.length + 1}', text: text, createdAt: createdAt);
+    memos.insert(0, memo);
+    return memo;
+  }
+}
+
+/// A-1 탭 막대는 글자가 없어서 Tooltip 이름으로 누른다 ('홈' · '보드' · '보관함')
+Future<void> openTab(WidgetTester tester, String label, {bool settle = true}) async {
+  await tester.tap(find.byTooltip(label));
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
+}

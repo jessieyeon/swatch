@@ -14,8 +14,9 @@ void main() {
       Board(id: 'b1', name: '포트폴리오', description: '', coverUrl: ''),
       Board(id: 'b2', name: '로고 모음', description: '', coverUrl: ''),
     ]);
-    await tester.pumpWidget(SwatchApp(references: refs, boards: boards));
+    await tester.pumpWidget(SwatchApp(references: refs, boards: boards, memos: FakeMemoRepository()));
     await tester.pumpAndSettle();
+    await openTab(tester, '보관함');
 
     // S1-4 길게 눌러 선택 → S1-5 보드로 옮기기 → S1-9 '로고 모음'
     await tester.longPress(find.byType(ReferenceCard).last);
@@ -29,8 +30,7 @@ void main() {
     expect(find.text('1개를 ‘로고 모음’ 보드로 옮겼어요'), findsOneWidget);
 
     // 보드 탭으로 — 다시 불러오지 않아도 개수가 1 · 1
-    await tester.tap(find.text('보드').last);
-    await tester.pumpAndSettle();
+    await openTab(tester, '보드');
     expect(find.text('1개'), findsNWidgets(2));
 
     // S-5 보드 상세 '로고 모음'에 옮긴 카드 1장 (아래쪽을 가리는 SnackBar가 사라진 뒤 누른다)
@@ -45,11 +45,13 @@ void main() {
   testWidgets('S-4에서 새 보드를 만들면 POST되고 목록에 바로 보인다', (tester) async {
     final boards = FakeBoardRepository();
     await tester.pumpWidget(
-        SwatchApp(references: FakeReferenceRepository(seed: sampleReferences), boards: boards));
+        SwatchApp(
+        references: FakeReferenceRepository(seed: sampleReferences),
+        boards: boards,
+        memos: FakeMemoRepository()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('보드').last);
-    await tester.pumpAndSettle();
+    await openTab(tester, '보드');
     await tester.tap(find.widgetWithText(FloatingActionButton, '새 보드'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, '보드 이름'), '졸업 작품');
