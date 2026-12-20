@@ -12,3 +12,4 @@
 | 12/16 | 공유 상태 근거: S-1에서 보드를 옮기면 GET을 다시 하지 않고(테스트에서 GET 1번 확인) S-4 개수 · S-5 상세가 바뀜 | ⑤ 아키텍처 · 데이터 흐름(Provider) | `test/shared_state_test.dart` |
 | 12/16 | 테스트가 찾은 두 번째 버그: 탭 두 화면의 FAB Hero 태그가 겹쳐 보드 상세로 갈 때 오류 → heroTag로 고침 | ④ AI 협업 · 테스트 | fix 커밋 · `test/shared_state_test.dart` |
 | 12/16 | 저장 이유 입력 확인: 비우거나 10자 미만이면 저장 안 됨 (goal 3절 "이유가 서버에 남는다"의 품질 장치) | ③ 데모 · menu "더 단단하게" | `test/save_sheet_test.dart` |
+| 12/21 | v2 화면 캡처 9장 — 다크패턴 ✕/○ 비교 2장(06 · 07) 포함 | ③ 데모 · 스토어 페이지 · README | `docs/screenshots/v2/` |
