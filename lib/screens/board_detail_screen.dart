@@ -7,10 +7,12 @@
 // │ B2-4 │ IconButton × 2           │ 이전 · 다음 (밀어서도 넘김)            │ P07 │
 // │ B2-5 │ 독(썸네일 + 뒤집기)        │ 건너뛰기 · 뒤집기                      │ P06 · P07 │
 // │ B2-6 │ IconButton(삭제)          │ 확인 창 → DELETE, 같은 크기 버튼(정직한 계층) │ P01 │
+// │ B2-8 │ IconButton(공유)          │ 제목 · 코멘트 · 링크를 클립보드에 복사  │ P01 │
 // │ B2-7 │ LoadingView · ErrorView · EmptyView │ 4상태                     │ P01 · P09 │
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models.dart';
@@ -99,6 +101,21 @@ class _GalleryState extends State<_Gallery> {
     }
   }
 
+  /// B2-8 공유 — 패키지 없이 클립보드로 복사한다 (폰 공유 창은 share_plus 필요 · 은서 확인 전)
+  Future<void> _share(Reference r) async {
+    final lines = [
+      r.title,
+      if (r.reason.isNotEmpty) r.reason,
+      // 사진첩 사진(data:)은 너무 길어서 링크만 넣는다
+      if (r.imageUrl.startsWith('http')) r.imageUrl,
+      '— 스와치에서 공유',
+    ];
+    await Clipboard.setData(ClipboardData(text: lines.join('\n')));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('복사했어요. 메신저에 붙여 넣어 공유하세요.')));
+  }
+
   /// B2-6 확인 창 — 되돌릴 수 없어서 한 번 묻는다. 취소 · 삭제 버튼은 같은 크기(정직한 버전).
   Future<void> _confirmDelete(Reference r) async {
     final ok = await showDialog<bool>(
@@ -178,6 +195,12 @@ class _GalleryState extends State<_Gallery> {
                     ),
                     Text('${index + 1} / ${items.length}',
                         style: monoLabel.copyWith(fontSize: 12, color: SwatchColors.ink)),
+                    // B2-8 공유 — 지금 보는 카드
+                    IconButton(
+                      tooltip: '공유',
+                      onPressed: () => _share(current),
+                      icon: const Icon(Icons.ios_share),
+                    ),
                     // B2-6 삭제 — 지금 보는 카드
                     IconButton(
                       tooltip: '삭제',

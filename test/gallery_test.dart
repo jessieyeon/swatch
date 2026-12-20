@@ -1,5 +1,6 @@
 // B-2 보드 갤러리 — 넘기기 · 뒤집기 · Reduce Motion
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:swatch_v2/screens/board_detail_screen.dart';
@@ -67,5 +68,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.deleted, hasLength(1));
     expect(find.text('1 / 1'), findsOneWidget);
+  });
+
+  testWidgets('공유: 누르면 제목이 클립보드에 복사된다', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform,
+        (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    await _open(tester);
+    await tester.tap(find.byTooltip('공유'));
+    await tester.pump();
+    expect(copied, contains('정렬이 좋은 랜딩'));
+    expect(find.text('복사했어요. 메신저에 붙여 넣어 공유하세요.'), findsOneWidget);
   });
 }
