@@ -120,6 +120,17 @@ class FakeBoardRepository implements BoardRepository {
     boards.add(board);
     return board;
   }
+
+  @override
+  Future<Board> updateBoard(String id, String name, String description) async {
+    final i = boards.indexWhere((b) => b.id == id);
+    final board = Board(id: id, name: name, description: description, coverUrl: boards[i].coverUrl);
+    boards[i] = board;
+    return board;
+  }
+
+  @override
+  Future<void> deleteBoard(String id) async => boards.removeWhere((b) => b.id == id);
 }
 
 // 샘플 데이터 — 실제 사람 정보 없음. 이미지는 테스트에서 불러오지 못해도 errorBuilder가 빈 칸으로 그린다.

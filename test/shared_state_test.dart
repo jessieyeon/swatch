@@ -63,4 +63,32 @@ void main() {
     expect(boards.boards.last.name, '졸업 작품');
     expect(find.text('졸업 작품'), findsOneWidget);
   });
+
+  testWidgets('B1-4 보드 편집: 이름을 바꾸면 PATCH, 삭제하면 DELETE', (tester) async {
+    final boards = FakeBoardRepository();
+    await tester.pumpWidget(SwatchApp(
+        references: FakeReferenceRepository(seed: sampleReferences),
+        boards: boards,
+        memos: FakeMemoRepository()));
+    await tester.pumpAndSettle();
+    await openTab(tester, '보드');
+
+    await tester.tap(find.text('편집'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('포트폴리오 이름 바꾸기'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, '보드 이름'), '졸업 포트폴리오');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect(boards.boards.first.name, '졸업 포트폴리오');
+    expect(find.text('졸업 포트폴리오'), findsOneWidget);
+
+    final before = boards.boards.length;
+    await tester.tap(find.byTooltip('졸업 포트폴리오 삭제'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('보드 삭제'));
+    await tester.pumpAndSettle();
+    expect(boards.boards.length, before - 1);
+    expect(find.text('졸업 포트폴리오'), findsNothing);
+  });
 }

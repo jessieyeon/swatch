@@ -2,6 +2,7 @@
 // │ B1-1 │ Text + OutlinedButton │ 보드 제목 줄 · 새 보드 (AlertDialog → POST /boards) │ P03 · P07 │
 // │ B1-2 │ GridView + 보드 카드  │ 색 타일 위에 레퍼런스 3장이 겹쳐 꽂힌 카드 + 개수   │ P02 · P06 │
 // │ B1-3 │ LoadingView · ErrorView · EmptyView │ 4상태                       │ P01 · P09 │
+// │ B1-4 │ TextButton(편집) + 카드 위 ✎ · 🗑 │ 이름 · 설명 바꾸기(PATCH) · 보드 삭제(DELETE) │ P03 · P05 │
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -24,43 +25,107 @@ class _BoardsScreenState extends State<BoardsScreen> {
   // 다시 시도 — 바꾸기는 ViewModel 메서드로만
   void _reload() => context.read<BoardViewModel>().load();
 
-  // B1-1 새 보드 만들기 — 이름 · 설명을 입력하면 BoardViewModel이 POST /boards로 만들고 목록에 넣는다
-  Future<void> _addBoard() async {
-    final name = TextEditingController();
-    final description = TextEditingController();
+  // B1-4 편집 모드 — 이 화면 안 표시만 바꾸는 상태
+  bool _editing = false;
+
+  /// 보드 이름 · 설명 입력 창 — 새 보드(B1-1)와 편집(B1-4)이 같이 쓴다. 취소면 null
+  Future<(String, String)?> _boardDialog({Board? board}) async {
+    final name = TextEditingController(text: board?.name);
+    final description = TextEditingController(text: board?.description);
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('새 보드'),
+        title: Text(board == null ? '새 보드' : '보드 편집'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: name,
               autofocus: true,
-              decoration: const InputDecoration(labelText: '보드 이름', hintText: '예) 졸업 작품 포트폴리오'),
+              decoration: const InputDecoration(
+                  labelText: '보드 이름', hintText: '예) 졸업 작품 포트폴리오'),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: description,
-              decoration: const InputDecoration(labelText: '설명 (선택)', hintText: '예) 첫 화면 · 작품 카드 레이아웃'),
+              decoration: const InputDecoration(
+                  labelText: '설명 (선택)', hintText: '예) 첫 화면 · 작품 카드 레이아웃'),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('취소')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('만들기')),
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('취소')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(board == null ? '만들기' : '저장')),
         ],
       ),
     );
     final boardName = name.text.trim();
-    if (!mounted || ok != true || boardName.isEmpty) return;
+    if (ok != true || boardName.isEmpty) return null;
+    return (boardName, description.text.trim());
+  }
+
+  // B1-1 새 보드 만들기 — BoardViewModel이 POST /boards로 만들고 목록에 넣는다
+  Future<void> _addBoard() async {
+    final input = await _boardDialog();
+    if (!mounted || input == null) return;
+    final (boardName, description) = input;
     try {
-      await context.read<BoardViewModel>().createBoard(boardName, description.text.trim()); // POST /boards
+      await context
+          .read<BoardViewModel>()
+          .createBoard(boardName, description); // POST /boards
       if (!mounted) return;
       showDemoSnackBar(context, '‘$boardName’ 보드를 만들었어요');
     } catch (_) {
-      if (mounted) showDemoSnackBar(context, '‘$boardName’ 보드를 만들지 못했어요. 서버를 확인해 주세요.');
+      if (mounted) {
+        showDemoSnackBar(context, '‘$boardName’ 보드를 만들지 못했어요. 서버를 확인해 주세요.');
+      }
+    }
+  }
+
+  // B1-4 보드 편집 — PATCH /boards/<id>
+  Future<void> _editBoard(Board board) async {
+    final input = await _boardDialog(board: board);
+    if (!mounted || input == null) return;
+    final (boardName, description) = input;
+    try {
+      await context
+          .read<BoardViewModel>()
+          .updateBoard(board.id, boardName, description);
+      if (!mounted) return;
+      showDemoSnackBar(context, '‘$boardName’(으)로 바꿨어요');
+    } catch (_) {
+      if (mounted) showDemoSnackBar(context, '보드를 바꾸지 못했어요. 서버를 확인해 주세요.');
+    }
+  }
+
+  // B1-4 보드 삭제 — 확인 후 DELETE /boards/<id>. 든 레퍼런스는 지우지 않는다
+  Future<void> _deleteBoard(Board board) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('‘${board.name}’ 보드를 지울까요?'),
+        content: const Text('보드만 사라지고, 안에 있던 레퍼런스는 보관함에 남아요.'),
+        actions: [
+          OutlinedButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('취소')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('보드 삭제')),
+        ],
+      ),
+    );
+    if (!mounted || ok != true) return;
+    try {
+      await context.read<BoardViewModel>().deleteBoard(board.id);
+      if (!mounted) return;
+      showDemoSnackBar(context, '‘${board.name}’ 보드를 지웠어요');
+    } catch (_) {
+      if (mounted) showDemoSnackBar(context, '보드를 지우지 못했어요. 서버를 확인해 주세요.');
     }
   }
 
@@ -84,6 +149,12 @@ class _BoardsScreenState extends State<BoardsScreen> {
                           .headlineSmall
                           ?.copyWith(fontWeight: FontWeight.w700)),
                   const Spacer(),
+                  // B1-4 편집 ↔ 완료
+                  TextButton(
+                    onPressed: () => setState(() => _editing = !_editing),
+                    child: Text(_editing ? '완료' : '편집'),
+                  ),
+                  const SizedBox(width: 4),
                   OutlinedButton.icon(
                     onPressed: _addBoard,
                     icon: const Icon(Icons.add, size: 18),
@@ -130,7 +201,13 @@ class _BoardsScreenState extends State<BoardsScreen> {
               childAspectRatio: 0.78,
             ),
             itemCount: boards.length,
-            itemBuilder: (context, i) => _BoardCard(board: boards[i], index: i),
+            itemBuilder: (context, i) => _BoardCard(
+              board: boards[i],
+              index: i,
+              editing: _editing,
+              onEdit: () => _editBoard(boards[i]),
+              onDelete: () => _deleteBoard(boards[i]),
+            ),
           );
         });
       },
@@ -140,9 +217,18 @@ class _BoardsScreenState extends State<BoardsScreen> {
 
 /// B1-2 보드 카드 — 코르크 보드처럼 색 타일 위에 최근 레퍼런스 3장이 비스듬히 꽂혀 있다 (P02)
 class _BoardCard extends StatelessWidget {
-  const _BoardCard({required this.board, required this.index});
+  const _BoardCard({
+    required this.board,
+    required this.index,
+    required this.editing,
+    required this.onEdit,
+    required this.onDelete,
+  });
   final Board board;
   final int index;
+  final bool editing;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   // 보드마다 돌아가며 쓰는 타일 색 (픽셀 아이콘 5색)
   static const _colors = [
@@ -168,51 +254,87 @@ class _BoardCard extends StatelessWidget {
       label: '${board.name} 보드, 레퍼런스 ${inBoard.length}개',
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => BoardDetailScreen(board: board)),
-        ),
+        // 편집 중에는 카드를 눌러도 이름 바꾸기
+        onTap: editing
+            ? onEdit
+            : () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => BoardDetailScreen(board: board)),
+                ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: _colors[index % _colors.length],
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: LayoutBuilder(builder: (context, c) {
-                  final w = c.maxWidth * 0.56;
-                  if (photos.isEmpty) {
-                    return const Center(child: PixelIcon(PixelGlyph.board, size: 36, color: SwatchColors.violet));
-                  }
-                  return Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      for (var i = photos.length - 1; i >= 0; i--)
-                        Transform.translate(
-                          offset: Offset((i - 1) * c.maxWidth * 0.16, (i - 1).abs() * 6.0),
-                          child: Transform.rotate(
-                            angle: _angles[i],
-                            child: Container(
-                              width: w,
-                              height: w * 1.2,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: Colors.white, width: 3),
-                                boxShadow: const [
-                                  BoxShadow(color: Color(0x22000000), blurRadius: 6, offset: Offset(0, 2)),
-                                ],
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: _colors[index % _colors.length],
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: LayoutBuilder(builder: (context, c) {
+                      final w = c.maxWidth * 0.56;
+                      if (photos.isEmpty) {
+                        return const Center(
+                            child: PixelIcon(PixelGlyph.board,
+                                size: 36, color: SwatchColors.violet));
+                      }
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          for (var i = photos.length - 1; i >= 0; i--)
+                            Transform.translate(
+                              offset: Offset((i - 1) * c.maxWidth * 0.16,
+                                  (i - 1).abs() * 6.0),
+                              child: Transform.rotate(
+                                angle: _angles[i],
+                                child: Container(
+                                  width: w,
+                                  height: w * 1.2,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                        color: Colors.white, width: 3),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                          color: Color(0x22000000),
+                                          blurRadius: 6,
+                                          offset: Offset(0, 2)),
+                                    ],
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: RefImage(url: photos[i]),
+                                ),
                               ),
-                              clipBehavior: Clip.antiAlias,
-                              child: RefImage(url: photos[i]),
                             ),
+                        ],
+                      );
+                    }),
+                  ),
+                  // B1-4 편집 중에만 보이는 이름 바꾸기 · 삭제 버튼
+                  if (editing)
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: Row(
+                        children: [
+                          IconButton.filledTonal(
+                            tooltip: '${board.name} 이름 바꾸기',
+                            onPressed: onEdit,
+                            icon: const Icon(Icons.edit_outlined, size: 18),
                           ),
-                        ),
-                    ],
-                  );
-                }),
+                          IconButton.filledTonal(
+                            tooltip: '${board.name} 삭제',
+                            onPressed: onDelete,
+                            icon: const Icon(Icons.delete_outline, size: 18),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 8),
@@ -224,10 +346,13 @@ class _BoardCard extends StatelessWidget {
                     child: Text(board.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                        style: t.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700)),
                   ),
                   // 보드에 든 레퍼런스 개수 — 보관함에서 옮기거나 저장하면 바로 바뀐다 (Provider 공유 상태)
-                  Text('${inBoard.length}개', style: monoLabel.copyWith(color: SwatchColors.inkMuted, fontSize: 11)),
+                  Text('${inBoard.length}개',
+                      style: monoLabel.copyWith(
+                          color: SwatchColors.inkMuted, fontSize: 11)),
                 ],
               ),
             ),
