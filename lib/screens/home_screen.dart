@@ -231,7 +231,7 @@ class _AiHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String message;
+    final String? message;
     var ai = false;
     if (home.userPicked) {
       message = '‘${home.mode!.label}’로 보낼게요. 칩을 한 번 더 누르면 AI에게 맡겨요.';
@@ -243,8 +243,10 @@ class _AiHint extends StatelessWidget {
       // 지금 AI는 준비된 답이라는 것을 숨기지 않는다 (발표 · 리뷰에서도 같은 설명)
       message = '‘${home.aiMode!.label}’ 같아요 (준비된 답). 다르면 + 를 눌러 바꿔 주세요.';
     } else {
-      message = '적으면 AI가 찾기 · 저장 · 메모 중 하나를 먼저 골라 드려요.';
+      // 아무것도 안 적었을 땐 안내를 숨긴다 (은서 검사: 홈 글자 줄이기). 높이는 남겨 흔들림 방지
+      message = null;
     }
+    if (message == null) return const SizedBox(height: 18);
     return Semantics(
       liveRegion: true,
       child: Row(
