@@ -34,3 +34,4 @@
 | 12/20 | v2 색 · 글꼴 테마(theme.dart) 추가, Space Mono 글꼴 | analyze 0 · test 19 · build web 성공 | 픽셀 아이콘 |
 | 12/20 | 픽셀 아이콘 8개(PixelIcon · PixelTile) CustomPainter로 추가 + 테스트 2개 | analyze 0 · test 21 · build web 성공 | 탭 3개 골격 + 홈 |
 | 12/20 | H-1 홈(입력창 · + 옵션 · 결정 AI 안내 · 메모 POST /memos) + 탭 3개 픽셀 타일(A-1), Memo 모델 · Repository · ViewModel, 테스트 3개 | analyze 0 · test 24 · build web 성공 | 보드 목록 · 보관함 새 디자인 |
+| 12/20 | B-1 보드 목록(색 타일 위 사진 3장 꽂힌 카드) · L-1 보관함(종류 칩 · 메모 카드 섞기) 새 디자인 | analyze 0 · test 24 · build web 성공 · 웹 캡처 확인 | B-2 보드 갤러리 |

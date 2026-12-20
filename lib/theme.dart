@@ -124,6 +124,11 @@ ThemeData _base({required Color bg, required Color line, required Color muted}) 
       showDragHandle: true,
     ),
     dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: SwatchColors.ink,
+      foregroundColor: Colors.white,
+      elevation: 1,
+    ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );
 }

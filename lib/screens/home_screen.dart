@@ -142,7 +142,7 @@ class _Composer extends StatelessWidget {
   final VoidCallback onSend;
 
   static const _hints = {
-    null: '찾고 싶은 레퍼런스를 묻거나, 링크 · 메모를 적어 보세요',
+    null: '묻고 싶은 것 · 링크 · 메모를 적어 보세요',
     HomeMode.find: '예) 따뜻한 색인데 질감 있는 포스터 뭐 있었지?',
     HomeMode.save: '저장할 링크나 저장 이유를 적어 보세요 (사진은 다음 화면에서)',
     HomeMode.memo: '떠오른 생각을 그냥 적어 두세요',

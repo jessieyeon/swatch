@@ -52,7 +52,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await openTab(tester, '보드');
-    await tester.tap(find.widgetWithText(FloatingActionButton, '새 보드'));
+    await tester.tap(find.widgetWithText(OutlinedButton, '새 보드'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, '보드 이름'), '졸업 작품');
     await tester.tap(find.text('만들기'));
