@@ -25,6 +25,7 @@ import '../viewmodels/memo_view_model.dart';
 import '../viewmodels/reference_view_model.dart';
 import '../widgets.dart';
 import 'board_detail_screen.dart';
+import 'export_screen.dart';
 import 'reference_detail.dart';
 import 'save_sheet.dart';
 import 'search_result_screen.dart';
@@ -213,6 +214,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             ?.copyWith(fontWeight: FontWeight.w700)),
                   ],
                 ),
+                // L1-1 내보내기 → L-2 (다크패턴 예시 ✕/○)
+                actions: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ExportScreen()),
+                      ),
+                      child: const Text('내보내기'),
+                    ),
+                  ),
+                ],
               ),
         // S1-11 상세 2단 (넓은 화면)
         body: wide
