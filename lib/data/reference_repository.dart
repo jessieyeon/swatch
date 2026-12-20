@@ -7,7 +7,7 @@ import '../models.dart';
 import 'http_json.dart';
 
 /// 화면이 기대하는 약속(인터페이스). 구현은 바꿔 끼울 수 있다.
-/// GET(읽기) · POST(저장) · PATCH(보드 옮기기).
+/// GET(읽기) · POST(저장) · PATCH(보드 옮기기) · DELETE(삭제).
 abstract class ReferenceRepository {
   /// S-1 보관함: 전체 또는 태그 하나로 거른 레퍼런스
   Future<List<Reference>> fetchAll({String? tag});
@@ -23,6 +23,9 @@ abstract class ReferenceRepository {
 
   /// S1-9 보드로 옮기기: boardId 한 필드만 고친다
   Future<Reference> moveToBoard(String id, String boardId);
+
+  /// B2-6 삭제: 갤러리에서 확인 창을 거친 뒤 레퍼런스 하나를 지운다
+  Future<void> delete(String id);
 }
 
 /// json-server(GET /references)를 쓰는 실제 구현
@@ -70,4 +73,9 @@ class HttpReferenceRepository implements ReferenceRepository {
         _client, 'PATCH', 'references/${Uri.encodeComponent(id)}', {'boardId': boardId});
     return Reference.fromJson(json);
   }
+
+  /// DELETE /references/<id>
+  @override
+  Future<void> delete(String id) =>
+      deleteJson(_client, 'references/${Uri.encodeComponent(id)}');
 }

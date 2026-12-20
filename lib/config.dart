@@ -24,7 +24,8 @@ const demoState = String.fromEnvironment('DEMO_STATE');
 
 /// db.json의 이미지 경로(images/r01.jpg)를 json-server 주소로 바꾼다.
 /// 이미지는 mock_server/public/images에 있고, json-server가 같은 주소에서 내려 준다.
+/// 사진첩에서 고른 사진(data: URL)과 바깥 링크(http)는 그대로 둔다.
 String imageUrlOf(String path) {
-  if (path.isEmpty || path.startsWith('http')) return path;
+  if (path.isEmpty || path.startsWith('http') || path.startsWith('data:')) return path;
   return '$apiBase/$path';
 }

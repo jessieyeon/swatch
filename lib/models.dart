@@ -82,3 +82,25 @@ class Board {
         'coverUrl': coverUrl,
       };
 }
+
+/// M-3 메모 — H-1 홈에서 '메모'로 보낸 글. 보관함(L-1)에 레퍼런스와 같이 보인다.
+class Memo {
+  const Memo({required this.id, required this.text, required this.createdAt});
+
+  final String id;
+  final String text;
+  final String createdAt;
+
+  factory Memo.fromJson(Map<String, dynamic> json) => Memo(
+        id: json['id'].toString(),
+        text: json['text'] as String? ?? '',
+        createdAt: json['createdAt'] as String? ?? '',
+      );
+
+  /// POST /memos 본문 — id는 json-server가 붙여 준다.
+  Map<String, dynamic> toJson() => {
+        if (id.isNotEmpty) 'id': id,
+        'text': text,
+        'createdAt': createdAt,
+      };
+}

@@ -70,31 +70,45 @@ flutter run -d chrome --dart-define=DEMO_STATE=empty     # 빈 상태
 swatch/
 ├── README.md                 # 실행 방법 [필수]
 ├── AGENTS.md                 # 기말 AI 작업 규칙 (확인 3종 · 커밋 AI 줄 · 구조) — CLAUDE.md는 이 파일을 따른다는 한 줄
-├── pubspec.yaml              # 추가 패키지는 http · provider 두 개 · 한글 폰트(Noto Sans KR) 번들
+├── pubspec.yaml              # 추가 패키지는 http · provider · image_picker(사진첩) 세 개 · 글꼴 Noto Sans KR · Space Mono 번들
 ├── lib/
-│   ├── main.dart             # 앱 뼈대 · 탭(NavigationBar/Rail) · 테마
+│   ├── main.dart             # 앱 뼈대 · A-1 탭 막대(픽셀 타일 3개: 홈 · 보드 · 보관함)
+│   ├── theme.dart            # v2 색 · 글꼴 · 테마 (종이색 paperTheme · B-2 흑백 monoTheme)
+│   ├── pixel_icon.dart       # 10×10 픽셀 아이콘 · 색 타일 (CustomPainter)
+│   ├── acorn_drop.dart       # 저장 도토리 애니메이션 (Reduce Motion이면 생략)
 │   ├── config.dart           # 서버 주소(API_BASE) · DEMO_STATE · 이미지 주소 — 주소는 여기 한 곳
 │   ├── data/                 # Repository — 서버 호출(GET · POST · PATCH)은 여기에만
 │   │   ├── reference_repository.dart  # GET /references · POST(저장) · PATCH(보드 옮기기)
 │   │   ├── board_repository.dart      # GET /boards · /tags · /aiTypeSuggestions · POST /boards
+│   │   ├── memo_repository.dart       # GET · POST /memos (H-1 메모)
+│   │   ├── photo_source.dart          # 사진첩에서 고르기(image_picker) → data URL
 │   │   └── http_json.dart             # 공통 GET · POST · PATCH (타임아웃 · UTF-8 · DEMO_STATE)
 │   ├── viewmodels/           # Provider(ChangeNotifier) — 화면 여러 개가 같이 보는 상태
 │   │   ├── reference_view_model.dart  # 레퍼런스 목록 · 4상태 · 태그 · 저장 · 옮기기 · 보드별 개수
-│   │   └── board_view_model.dart      # 보드 · 태그 목록 · 새 보드
-│   ├── models.dart           # JSON → 객체 (Reference · Board)
-│   ├── widgets.dart          # LoadingView · ErrorView · EmptyView · 레퍼런스 카드
+│   │   ├── board_view_model.dart      # 보드 · 태그 목록 · 새 보드
+│   │   ├── memo_view_model.dart       # 메모 목록 · 4상태 · 메모 남기기
+│   │   ├── home_view_model.dart       # H-1 입력 · 모드 · 결정 AI(찾기/저장/메모 고르기)
+│   │   └── save_suggestions.dart      # M1-3 결정 AI(보드 · 키워드 제안)
+│   ├── models.dart           # JSON → 객체 (Reference · Board · Memo)
+│   ├── widgets.dart          # LoadingView · ErrorView · EmptyView · 레퍼런스 카드 · RefImage · AiBadge
 │   └── screens/
-│       ├── library_screen.dart        # S-1 보관함 — GET /references, 4상태, 720 2단 · 840 Rail
-│       ├── reference_detail.dart      # S-2 레퍼런스 상세 — 쌓기(push) · 넓은 화면은 오른쪽 2단
-│       ├── save_sheet.dart            # S-3 저장 시트 — 덮기(modal), 결과는 SnackBar
-│       ├── boards_screen.dart         # S-4 보드 목록 — 탭, 새 보드 대화상자
-│       ├── board_detail_screen.dart   # S-5 보드 상세 — 쌓기(push), 빈 보드 안내
-│       └── search_result_screen.dart  # S-6 검색 결과 — GET /references?q=
+│       ├── home_screen.dart           # H-1 홈 — 질문 하나 + 입력창, + 옵션(찾기 · 저장 · 메모)
+│       ├── search_result_screen.dart  # H-2 찾은 레퍼런스 — GET /references?q=
+│       ├── boards_screen.dart         # B-1 보드 목록 — 사진 3장 꽂힌 보드 카드, 새 보드
+│       ├── board_detail_screen.dart   # B-2 보드 갤러리 — 흑백 UI, 티켓 카드 넘겨 보기 · 뒤집기
+│       ├── library_screen.dart        # L-1 보관함 — 레퍼런스 + 메모, 종류 · 태그 칩, 4상태
+│       ├── share_sheet.dart           # M-2 공유 시트 — 다크패턴 예시(특정옵션 사전선택) ✕/○ 토글
+│       ├── save_sheet.dart            # M-1 저장 시트 — 사진첩 · AI 제안 · POST
+│       └── reference_detail.dart      # 넓은 화면 오른쪽 2단 상세 (v1 S-2)
 ├── test/
-│   ├── widget_test.dart          # 3상태 화면 조각(로딩 · 오류→다시 시도 · 빈) 위젯 테스트
-│   ├── fakes.dart                # 가짜 Repository (서버 없이 테스트)
-│   ├── library_states_test.dart  # S-1 보관함 4상태 (로딩 · 오류 · 빈 · 데이터)
-│   ├── save_sheet_test.dart      # S-3 입력 확인(validator) · POST 저장
+│   ├── fakes.dart                # 가짜 Repository · 가짜 사진첩 · 탭 누르기 도우미
+│   ├── widget_test.dart          # 3상태 화면 조각(로딩 · 오류→다시 시도 · 빈)
+│   ├── library_states_test.dart  # L-1 보관함 4상태
+│   ├── home_test.dart            # H-1 결정 AI 규칙 · + 옵션 · 메모 POST
+│   ├── gallery_test.dart         # B-2 넘기기 · 뒤집기 · Reduce Motion
+│   ├── save_sheet_test.dart      # M-1 입력 확인 · POST · 사진첩 · AI 제안
+│   ├── save_suggestions_test.dart# M1-3 AI 제안 규칙
+│   ├── pixel_icon_test.dart      # 픽셀 아이콘 격자
 │   ├── view_models_test.dart     # ViewModel 단위 테스트
 │   └── shared_state_test.dart    # Provider 공유 상태 (옮기기 PATCH · 새 보드 POST)
 ├── mock_server/
@@ -118,14 +132,17 @@ swatch/
 
 ![메뉴 구성도](docs/메뉴구성도.png)
 
+v2(기말) 기준. 요소 표는 `docs/디자인가이드.md` 0절.
+
 | 화면 | 이름 (비즈니스 명칭) | 파일 | 전환 | 요소 번호 |
 |---|---|---|---|---|
-| S-1 | 보관함 | `lib/screens/library_screen.dart` | 첫 화면 · 탭 | S1-1 ~ S1-12 · A-1 · A-2 |
-| S-2 | 레퍼런스 상세 | `lib/screens/reference_detail.dart` | 쌓기(push) · 넓은 화면 2단 | S2-1 ~ S2-7 |
-| S-3 | 저장 시트 | `lib/screens/save_sheet.dart` | 덮기(modal) | S3-1 ~ S3-7 |
-| S-4 | 보드 목록 | `lib/screens/boards_screen.dart` | 옆으로(탭) | S4-1 ~ S4-4 |
-| S-5 | 보드 상세 | `lib/screens/board_detail_screen.dart` | 쌓기(push) | S5-1 ~ S5-4 |
-| S-6 | 검색 결과 | `lib/screens/search_result_screen.dart` | 쌓기(push) | S6-1 ~ S6-5 |
+| H-1 | 홈 | `lib/screens/home_screen.dart` | 첫 화면 · 탭 | H1-1 ~ H1-6 · A-1 |
+| H-2 | 찾은 레퍼런스 | `lib/screens/search_result_screen.dart` | 쌓기(push) | (v1 S6) |
+| B-1 | 보드 목록 | `lib/screens/boards_screen.dart` | 탭 | B1-1 ~ B1-4 |
+| B-2 | 보드 갤러리 | `lib/screens/board_detail_screen.dart` | 쌓기(push) | B2-1 ~ B2-8 |
+| L-1 | 보관함 | `lib/screens/library_screen.dart` | 탭 | L1-1 ~ L1-6 |
+| M-2 | 공유 시트 (다크패턴 예시) | `lib/screens/share_sheet.dart` | 덮기(bottom sheet) | M2-1 ~ M2-4 |
+| M-1 | 저장 시트 | `lib/screens/save_sheet.dart` | 덮기(modal) | M1-0 ~ M1-6 |
 
 ## 4. 데모 영상 · 배포
 

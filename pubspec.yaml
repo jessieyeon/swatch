@@ -12,6 +12,7 @@ dependencies:
   http: ^1.2.0
   cupertino_icons: ^1.0.8
   provider: ^6.1.5+1
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
@@ -30,3 +31,7 @@ flutter:
           weight: 500
         - asset: assets/fonts/NotoSansKR-Bold.ttf
           weight: 700
+    # 날짜 · 작은 대문자 라벨용 고정폭 글꼴 (디자인 가이드 0-1, 피그마 3번 티켓 카드)
+    - family: SpaceMono
+      fonts:
+        - asset: assets/fonts/SpaceMono-Regular.ttf

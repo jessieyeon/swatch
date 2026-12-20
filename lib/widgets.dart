@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'models.dart';
+import 'theme.dart';
 
 /// S1-6 불러오는 중 — P01 시스템 상태의 가시성
 class LoadingView extends StatelessWidget {
@@ -152,14 +153,9 @@ class ReferenceCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.network(
-                      reference.imageUrl,
-                      fit: BoxFit.cover,
-                      semanticLabel: reference.title, // 글자가 없어도 화면 낭독기에는 제목을 읽어 준다
-                      errorBuilder: (_, __, ___) => Container(
-                        color: scheme.surfaceContainerHighest,
-                        child: const Icon(Icons.image_not_supported_outlined),
-                      ),
+                  RefImage(
+                    url: reference.imageUrl,
+                    semanticLabel: reference.title, // 글자가 없어도 화면 낭독기에는 제목을 읽어 준다
                   ),
                   // S1-4 선택 모드 — 체크 표시
                   if (selectionMode)
@@ -222,4 +218,52 @@ void showDemoSnackBar(BuildContext context, String message) {
       content: Text(message),
       behavior: SnackBarBehavior.floating,
     ));
+}
+
+/// AI 생성물 표시 (AGENTS.md 5절) — AI가 고르거나 제안한 것 옆에 붙인다
+class AiBadge extends StatelessWidget {
+  const AiBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: SwatchColors.aiBg,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: const Text('AI',
+          style: TextStyle(color: SwatchColors.aiInk, fontSize: 11, fontWeight: FontWeight.w700)),
+    );
+  }
+}
+
+/// 레퍼런스 이미지 한 장 — 서버 주소(http)와 사진첩에서 고른 사진(data: URL) 모두 그린다
+class RefImage extends StatelessWidget {
+  const RefImage({super.key, required this.url, this.fit = BoxFit.cover, this.semanticLabel});
+
+  final String url;
+  final BoxFit fit;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget fallback(BuildContext _, Object __, StackTrace? ___) => const ColoredBox(
+          color: SwatchColors.monoLine,
+          child: Center(child: Icon(Icons.image_not_supported_outlined, color: SwatchColors.monoMuted)),
+        );
+    if (url.startsWith('data:')) {
+      // 사진첩 사진은 json-server에 파일을 둘 수 없어 data URL(base64)로 저장한다
+      final data = Uri.tryParse(url)?.data;
+      if (data == null) return fallback(context, '', null);
+      return Image.memory(data.contentAsBytes(),
+          fit: fit, semanticLabel: semanticLabel, errorBuilder: fallback);
+    }
+    if (url.isEmpty) return fallback(context, '', null);
+    return Image.network(url,
+        fit: fit,
+        semanticLabel: semanticLabel,
+        excludeFromSemantics: semanticLabel == null,
+        errorBuilder: fallback);
+  }
 }

@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import '../models.dart';
 import 'http_json.dart';
 
-/// 화면이 기대하는 약속(인터페이스). GET(읽기) · POST(새 보드).
+/// 화면이 기대하는 약속(인터페이스). GET(읽기) · POST(새 보드) · PATCH(이름 바꾸기) · DELETE(보드 삭제).
 abstract class BoardRepository {
   /// S-3 저장 시트 · S-4 보드 목록 · S1-9 보드로 옮기기 시트
   Future<List<Board>> fetchBoards();
@@ -18,11 +18,18 @@ abstract class BoardRepository {
 
   /// S4-4 · S3-5 새 보드 만들기 → 서버가 id를 붙여 돌려준다
   Future<Board> createBoard(String name, String description);
+
+  /// B1-4 보드 편집: 이름 · 설명만 고친다
+  Future<Board> updateBoard(String id, String name, String description);
+
+  /// B1-4 보드 삭제: 보드만 지운다 (든 레퍼런스는 보관함에 남는다)
+  Future<void> deleteBoard(String id);
 }
 
 /// json-server(GET /boards · /tags · /aiTypeSuggestions)를 쓰는 실제 구현
 class HttpBoardRepository implements BoardRepository {
-  HttpBoardRepository({http.Client? client}) : _client = client ?? http.Client();
+  HttpBoardRepository({http.Client? client})
+      : _client = client ?? http.Client();
 
   final http.Client _client;
 
@@ -37,21 +44,42 @@ class HttpBoardRepository implements BoardRepository {
   @override
   Future<List<String>> fetchTags() async {
     final list = await getJsonList(_client, 'tags');
-    return list.map((e) => (e as Map<String, dynamic>)['name'] as String).toList();
+    return list
+        .map((e) => (e as Map<String, dynamic>)['name'] as String)
+        .toList();
   }
 
   /// GET /aiTypeSuggestions → 유형 이름만
   @override
   Future<List<String>> fetchTypeSuggestions() async {
     final list = await getJsonList(_client, 'aiTypeSuggestions');
-    return list.map((e) => (e as Map<String, dynamic>)['type'] as String).toList();
+    return list
+        .map((e) => (e as Map<String, dynamic>)['type'] as String)
+        .toList();
   }
 
   /// POST /boards
   @override
   Future<Board> createBoard(String name, String description) async {
-    final draft = Board(id: '', name: name, description: description, coverUrl: '');
+    final draft =
+        Board(id: '', name: name, description: description, coverUrl: '');
     final json = await sendJson(_client, 'POST', 'boards', draft.toJson());
     return Board.fromJson(json);
   }
+
+  /// PATCH /boards/<id>
+  @override
+  Future<Board> updateBoard(String id, String name, String description) async {
+    final json = await sendJson(
+        _client,
+        'PATCH',
+        'boards/${Uri.encodeComponent(id)}',
+        {'name': name, 'description': description});
+    return Board.fromJson(json);
+  }
+
+  /// DELETE /boards/<id>
+  @override
+  Future<void> deleteBoard(String id) =>
+      deleteJson(_client, 'boards/${Uri.encodeComponent(id)}');
 }

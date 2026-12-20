@@ -1,4 +1,4 @@
-// json-server와 JSON을 주고받는 공통 함수(GET · POST · PATCH) — Repository(lib/data/)만 쓴다.
+// json-server와 JSON을 주고받는 공통 함수(GET · POST · PATCH · DELETE) — Repository(lib/data/)만 쓴다.
 // 화면은 이 파일을 모른다. (AGENTS.md 4절: 서버 호출은 Repository에만)
 import 'dart:convert';
 
@@ -58,4 +58,15 @@ Future<Map<String, dynamic>> sendJson(
     throw const FormatException('응답 형식이 다릅니다');
   }
   return decoded;
+}
+
+/// DELETE <apiBase>/<path> — json-server는 지운 뒤 200과 빈 객체를 돌려준다.
+Future<void> deleteJson(http.Client client, String path) async {
+  if (demoState == 'error') {
+    throw Exception('DEMO_STATE=error');
+  }
+  final res = await client.delete(Uri.parse('$apiBase/$path')).timeout(_timeout);
+  if (res.statusCode < 200 || res.statusCode >= 300) {
+    throw http.ClientException('HTTP ${res.statusCode}', res.request?.url);
+  }
 }

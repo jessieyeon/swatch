@@ -71,4 +71,11 @@ class ReferenceViewModel extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  /// B2-6 삭제: DELETE 성공 후 목록에서 뺀다 → 보드 · 보관함 화면에 바로 반영. 실패하면 예외.
+  Future<void> delete(String id) async {
+    await _repo.delete(id);
+    _all = _all.where((r) => r.id != id).toList();
+    notifyListeners();
+  }
 }

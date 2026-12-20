@@ -42,4 +42,18 @@ class BoardViewModel extends ChangeNotifier {
     notifyListeners();
     return board;
   }
+
+  /// B1-4 보드 편집: PATCH 후 같은 자리의 보드를 바꾼다 → 저장 시트 · 옮기기 시트에도 새 이름
+  Future<void> updateBoard(String id, String name, String description) async {
+    final updated = await _repo.updateBoard(id, name, description);
+    _boards = [for (final b in _boards) b.id == id ? updated : b];
+    notifyListeners();
+  }
+
+  /// B1-4 보드 삭제: DELETE 후 목록에서 뺀다
+  Future<void> deleteBoard(String id) async {
+    await _repo.deleteBoard(id);
+    _boards = _boards.where((b) => b.id != id).toList();
+    notifyListeners();
+  }
 }

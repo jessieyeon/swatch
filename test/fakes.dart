@@ -2,7 +2,11 @@
 // 출처: 교수 스타터 test/fakes.dart 방식(seed 목록 · fail 스위치)을 스와치 Repository에 맞게 고침.
 import 'dart:async';
 
+import 'package:flutter_test/flutter_test.dart';
+
 import 'package:swatch_v2/data/board_repository.dart';
+import 'package:swatch_v2/data/memo_repository.dart';
+import 'package:swatch_v2/data/photo_source.dart';
 import 'package:swatch_v2/data/reference_repository.dart';
 import 'package:swatch_v2/models.dart';
 
@@ -62,6 +66,16 @@ class FakeReferenceRepository implements ReferenceRepository {
     return saved;
   }
 
+  /// DELETE 흉내 — 목록에서 뺀다
+  final List<String> deleted = [];
+
+  @override
+  Future<void> delete(String id) async {
+    if (fail) throw Exception('가짜 서버 오류');
+    references.removeWhere((r) => r.id == id);
+    deleted.add(id);
+  }
+
   /// PATCH 흉내 — boardId만 바꾼다
   @override
   Future<Reference> moveToBoard(String id, String boardId) async {
@@ -106,6 +120,17 @@ class FakeBoardRepository implements BoardRepository {
     boards.add(board);
     return board;
   }
+
+  @override
+  Future<Board> updateBoard(String id, String name, String description) async {
+    final i = boards.indexWhere((b) => b.id == id);
+    final board = Board(id: id, name: name, description: description, coverUrl: boards[i].coverUrl);
+    boards[i] = board;
+    return board;
+  }
+
+  @override
+  Future<void> deleteBoard(String id) async => boards.removeWhere((b) => b.id == id);
 }
 
 // 샘플 데이터 — 실제 사람 정보 없음. 이미지는 테스트에서 불러오지 못해도 errorBuilder가 빈 칸으로 그린다.
@@ -137,3 +162,43 @@ const sampleReferences = [
 const sampleBoards = [
   Board(id: 'b1', name: '포트폴리오', description: '첫 화면 레이아웃', coverUrl: ''),
 ];
+
+class FakeMemoRepository implements MemoRepository {
+  FakeMemoRepository({List<Memo>? seed, this.fail = false}) : memos = [...?seed];
+
+  final List<Memo> memos;
+  bool fail;
+
+  @override
+  Future<List<Memo>> fetchAll() async {
+    if (fail) throw Exception('가짜 서버 오류');
+    return List.of(memos);
+  }
+
+  @override
+  Future<Memo> create(String text, String createdAt) async {
+    if (fail) throw Exception('가짜 서버 오류');
+    final memo = Memo(id: 'm${memos.length + 1}', text: text, createdAt: createdAt);
+    memos.insert(0, memo);
+    return memo;
+  }
+}
+
+/// A-1 탭 막대는 글자가 없어서 Tooltip 이름으로 누른다 ('홈' · '보드' · '보관함')
+Future<void> openTab(WidgetTester tester, String label, {bool settle = true}) async {
+  await tester.tap(find.byTooltip(label));
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
+}
+
+/// 사진첩 흉내 — 1×1 PNG를 고른 것으로 친다
+class FakePhotoSource implements PhotoSource {
+  static const png1x1 =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+  @override
+  Future<PickedPhoto?> pickFromGallery() async => const PickedPhoto(dataUrl: png1x1, name: 'a.png');
+}
