@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swatch_v2/main.dart';
 import 'package:swatch_v2/models.dart';
+import 'package:swatch_v2/screens/board_detail_screen.dart';
 import 'package:swatch_v2/widgets.dart';
 
 import 'fakes.dart';
@@ -38,7 +39,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('로고 모음'));
     await tester.pumpAndSettle();
-    expect(find.byType(ReferenceCard), findsOneWidget);
+    expect(find.byType(TicketCard), findsOneWidget); // B-2 갤러리에 1장
+    expect(find.text('1 / 1'), findsOneWidget);
     expect(refs.calls, 1); // 처음 한 번만 GET — 나머지는 ViewModel 상태로 반영
   });
 

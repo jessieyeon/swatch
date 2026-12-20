@@ -24,6 +24,7 @@ import '../viewmodels/board_view_model.dart';
 import '../viewmodels/memo_view_model.dart';
 import '../viewmodels/reference_view_model.dart';
 import '../widgets.dart';
+import 'board_detail_screen.dart';
 import 'reference_detail.dart';
 import 'save_sheet.dart';
 import 'search_result_screen.dart';
@@ -82,9 +83,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (wide) {
       setState(() => _focused = r);
     } else {
+      // 좁은 화면: 그 레퍼런스가 든 보드의 B-2 갤러리를 누른 카드부터 연다. 보드가 없으면 상세로
+      final boards = context.read<BoardViewModel>().boards;
+      final board = boards.where((b) => b.id == r.boardId).firstOrNull;
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => ReferenceDetailScreen(reference: r)),
+        MaterialPageRoute(
+          builder: (_) => board == null
+              ? ReferenceDetailScreen(reference: r)
+              : BoardDetailScreen(board: board, initialReferenceId: r.id),
+        ),
       );
     }
   }

@@ -242,3 +242,33 @@ class AiBadge extends StatelessWidget {
     );
   }
 }
+
+/// 레퍼런스 이미지 한 장 — 서버 주소(http)와 사진첩에서 고른 사진(data: URL) 모두 그린다
+class RefImage extends StatelessWidget {
+  const RefImage({super.key, required this.url, this.fit = BoxFit.cover, this.semanticLabel});
+
+  final String url;
+  final BoxFit fit;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget fallback(BuildContext _, Object __, StackTrace? ___) => const ColoredBox(
+          color: SwatchColors.monoLine,
+          child: Center(child: Icon(Icons.image_not_supported_outlined, color: SwatchColors.monoMuted)),
+        );
+    if (url.startsWith('data:')) {
+      // 사진첩 사진은 json-server에 파일을 둘 수 없어 data URL(base64)로 저장한다
+      final data = Uri.tryParse(url)?.data;
+      if (data == null) return fallback(context, '', null);
+      return Image.memory(data.contentAsBytes(),
+          fit: fit, semanticLabel: semanticLabel, errorBuilder: fallback);
+    }
+    if (url.isEmpty) return fallback(context, '', null);
+    return Image.network(url,
+        fit: fit,
+        semanticLabel: semanticLabel,
+        excludeFromSemantics: semanticLabel == null,
+        errorBuilder: fallback);
+  }
+}

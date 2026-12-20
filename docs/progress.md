@@ -35,3 +35,4 @@
 | 12/20 | 픽셀 아이콘 8개(PixelIcon · PixelTile) CustomPainter로 추가 + 테스트 2개 | analyze 0 · test 21 · build web 성공 | 탭 3개 골격 + 홈 |
 | 12/20 | H-1 홈(입력창 · + 옵션 · 결정 AI 안내 · 메모 POST /memos) + 탭 3개 픽셀 타일(A-1), Memo 모델 · Repository · ViewModel, 테스트 3개 | analyze 0 · test 24 · build web 성공 | 보드 목록 · 보관함 새 디자인 |
 | 12/20 | B-1 보드 목록(색 타일 위 사진 3장 꽂힌 카드) · L-1 보관함(종류 칩 · 메모 카드 섞기) 새 디자인 | analyze 0 · test 24 · build web 성공 · 웹 캡처 확인 | B-2 보드 갤러리 |
+| 12/20 | B-2 보드 갤러리: 흑백 UI · 티켓 카드 넘겨 보기(그림 위 원본 비율, 코멘트 3줄 아래) · 뒤집기 애니메이션 · 썸네일 독, 보관함 카드 → 갤러리, 테스트 2개 | analyze 0 · test 26 · build web 성공 · 웹 캡처 확인 | 저장 시트 사진첩 첨부 + AI 제안 |
