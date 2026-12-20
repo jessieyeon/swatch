@@ -7,12 +7,11 @@
 // │ B2-4 │ IconButton × 2           │ 이전 · 다음 (밀어서도 넘김)            │ P07 │
 // │ B2-5 │ 독(썸네일 + 뒤집기)        │ 건너뛰기 · 뒤집기                      │ P06 · P07 │
 // │ B2-6 │ IconButton(삭제)          │ 확인 창 → DELETE, 같은 크기 버튼(정직한 계층) │ P01 │
-// │ B2-8 │ IconButton(공유)          │ 제목 · 코멘트 · 링크를 클립보드에 복사  │ P01 │
+// │ B2-8 │ IconButton(공유)          │ M-2 공유 시트(다크패턴 예시 ✕/○) → 복사 │ P01 │
 // │ B2-7 │ LoadingView · ErrorView · EmptyView │ 4상태                     │ P01 · P09 │
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models.dart';
@@ -20,6 +19,7 @@ import '../theme.dart';
 import '../viewmodels/reference_view_model.dart';
 import '../widgets.dart';
 import 'save_sheet.dart';
+import 'share_sheet.dart';
 
 class BoardDetailScreen extends StatelessWidget {
   const BoardDetailScreen({super.key, required this.board, this.initialReferenceId});
@@ -99,21 +99,6 @@ class _GalleryState extends State<_Gallery> {
     } else {
       _pages.animateToPage(i, duration: _motion, curve: Curves.easeOutCubic);
     }
-  }
-
-  /// B2-8 공유 — 패키지 없이 클립보드로 복사한다 (폰 공유 창은 share_plus 필요 · 은서 확인 전)
-  Future<void> _share(Reference r) async {
-    final lines = [
-      r.title,
-      if (r.reason.isNotEmpty) r.reason,
-      // 사진첩 사진(data:)은 너무 길어서 링크만 넣는다
-      if (r.imageUrl.startsWith('http')) r.imageUrl,
-      '— 스와치에서 공유',
-    ];
-    await Clipboard.setData(ClipboardData(text: lines.join('\n')));
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('복사했어요. 메신저에 붙여 넣어 공유하세요.')));
   }
 
   /// B2-6 확인 창 — 되돌릴 수 없어서 한 번 묻는다. 취소 · 삭제 버튼은 같은 크기(정직한 버전).
@@ -198,7 +183,7 @@ class _GalleryState extends State<_Gallery> {
                     // B2-8 공유 — 지금 보는 카드
                     IconButton(
                       tooltip: '공유',
-                      onPressed: () => _share(current),
+                      onPressed: () => showShareSheet(context, current),
                       icon: const Icon(Icons.ios_share),
                     ),
                     // B2-6 삭제 — 지금 보는 카드

@@ -70,7 +70,7 @@ void main() {
     expect(find.text('1 / 1'), findsOneWidget);
   });
 
-  testWidgets('공유: 누르면 제목이 클립보드에 복사된다', (tester) async {
+  testWidgets('공유 시트: ✕는 공개가 미리 켜짐, ○는 꺼짐 · 복사하면 클립보드에', (tester) async {
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform,
         (call) async {
@@ -81,8 +81,25 @@ void main() {
     });
     await _open(tester);
     await tester.tap(find.byTooltip('공유'));
-    await tester.pump();
+    await tester.pumpAndSettle();
+
+    // M2-1 표시 + ✕ 기본: 두 옵션이 미리 켜져 있다
+    expect(find.text('다크패턴 예시'), findsOneWidget);
+    bool checked(String title) =>
+        tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, title)).value!;
+    expect(checked('공개 갤러리에도 올리기'), isTrue);
+    expect(checked('스와치 추천 문구 붙이기'), isTrue);
+
+    // ○ 정직한 버전: 모두 꺼짐
+    await tester.tap(find.text('○ 정직한 버전'));
+    await tester.pumpAndSettle();
+    expect(checked('공개 갤러리에도 올리기'), isFalse);
+    expect(checked('스와치 추천 문구 붙이기'), isFalse);
+
+    await tester.tap(find.text('복사하기'));
+    await tester.pumpAndSettle();
     expect(copied, contains('정렬이 좋은 랜딩'));
+    expect(copied, isNot(contains('가입')));
     expect(find.text('복사했어요. 메신저에 붙여 넣어 공유하세요.'), findsOneWidget);
   });
 }
