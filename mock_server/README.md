@@ -31,7 +31,8 @@ curl "http://localhost:3000/references?tags_like=레이아웃" # 태그 칩 — 
 curl "http://localhost:3000/references?q=미니멀"          # 검색 — S-6 (제목 · 이유 · 태그에서 찾음)
 curl "http://localhost:3000/references?boardId=b3"     # 보드 상세 — S-5
 curl http://localhost:3000/boards                     # 보드 4개 — S-4 · S-3
-curl http://localhost:3000/aiTypeSuggestions          # 유형 AI 추천(미리 쓴 가짜 응답) — S3-2
+curl http://localhost:3000/aiTypeSuggestions          # 유형 AI 추천(미리 쓴 가짜 응답) — M1-3
+curl http://localhost:3000/memos                      # 메모 — H-1에서 남기고 L-1에 보임 (POST /memos)
 ```
 
 - 검색은 json-server의 GET 쿼리(`q`)가 처리합니다. 태그 거르기 · 보드별 목록은 처음 한 번 받은 목록을 ViewModel이 거릅니다(옮기면 바로 반영되도록).
