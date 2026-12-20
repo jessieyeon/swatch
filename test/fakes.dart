@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:swatch_v2/data/board_repository.dart';
 import 'package:swatch_v2/data/memo_repository.dart';
+import 'package:swatch_v2/data/photo_source.dart';
 import 'package:swatch_v2/data/reference_repository.dart';
 import 'package:swatch_v2/models.dart';
 
@@ -170,4 +171,13 @@ Future<void> openTab(WidgetTester tester, String label, {bool settle = true}) as
   } else {
     await tester.pump();
   }
+}
+
+/// 사진첩 흉내 — 1×1 PNG를 고른 것으로 친다
+class FakePhotoSource implements PhotoSource {
+  static const png1x1 =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+  @override
+  Future<PickedPhoto?> pickFromGallery() async => const PickedPhoto(dataUrl: png1x1, name: 'a.png');
 }

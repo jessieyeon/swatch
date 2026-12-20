@@ -206,13 +206,7 @@ class _BoardCard extends StatelessWidget {
                                 ],
                               ),
                               clipBehavior: Clip.antiAlias,
-                              child: Image.network(
-                                photos[i],
-                                fit: BoxFit.cover,
-                                excludeFromSemantics: true,
-                                errorBuilder: (_, __, ___) =>
-                                    const ColoredBox(color: SwatchColors.line),
-                              ),
+                              child: RefImage(url: photos[i]),
                             ),
                           ),
                         ),

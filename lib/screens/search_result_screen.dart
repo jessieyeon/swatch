@@ -89,11 +89,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                   contentPadding: const EdgeInsets.all(12),
                   leading: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: Image.network(r.imageUrl,
-                        width: 56,
-                        height: 72,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const SizedBox(width: 56, height: 72)),
+                    child: SizedBox(width: 56, height: 72, child: RefImage(url: r.imageUrl)),
                   ),
                   title: Text(r.title),
                   subtitle: Text('${r.reason}\n${r.tags.map((e) => '#$e').join(' ')}',

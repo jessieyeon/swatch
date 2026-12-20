@@ -153,14 +153,9 @@ class ReferenceCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.network(
-                      reference.imageUrl,
-                      fit: BoxFit.cover,
-                      semanticLabel: reference.title, // 글자가 없어도 화면 낭독기에는 제목을 읽어 준다
-                      errorBuilder: (_, __, ___) => Container(
-                        color: scheme.surfaceContainerHighest,
-                        child: const Icon(Icons.image_not_supported_outlined),
-                      ),
+                  RefImage(
+                    url: reference.imageUrl,
+                    semanticLabel: reference.title, // 글자가 없어도 화면 낭독기에는 제목을 읽어 준다
                   ),
                   // S1-4 선택 모드 — 체크 표시
                   if (selectionMode)

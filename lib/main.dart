@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 
 import 'data/board_repository.dart';
 import 'data/memo_repository.dart';
+import 'data/photo_source.dart';
 import 'data/reference_repository.dart';
 import 'pixel_icon.dart';
 import 'screens/boards_screen.dart';
@@ -31,12 +32,21 @@ void main() => runApp(SwatchApp(
     ));
 
 class SwatchApp extends StatelessWidget {
-  const SwatchApp({super.key, required this.references, required this.boards, required this.memos});
+  const SwatchApp({
+    super.key,
+    required this.references,
+    required this.boards,
+    required this.memos,
+    this.photos,
+  });
 
   // 서버와 이야기하는 곳 — 화면은 이 세 약속(추상 클래스)만 안다
   final ReferenceRepository references;
   final BoardRepository boards;
   final MemoRepository memos;
+
+  /// M1-1 사진첩 — 테스트는 가짜를 넣는다. 없으면 image_picker를 쓰는 실제 구현
+  final PhotoSource? photos;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +56,7 @@ class SwatchApp extends StatelessWidget {
       providers: [
         Provider<ReferenceRepository>.value(value: references),
         Provider<BoardRepository>.value(value: boards),
+        Provider<PhotoSource>.value(value: photos ?? GalleryPhotoSource()),
         ChangeNotifierProvider(create: (_) => ReferenceViewModel(references)..load()),
         ChangeNotifierProvider(create: (_) => BoardViewModel(boards)..load()),
         ChangeNotifierProvider(create: (_) => MemoViewModel(memos)..load()),

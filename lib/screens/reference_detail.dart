@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 
 import '../models.dart';
+import '../widgets.dart';
 
 class ReferenceDetailScreen extends StatelessWidget {
   const ReferenceDetailScreen({super.key, required this.reference});
@@ -40,15 +41,7 @@ class ReferenceDetail extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 520),
-            child: Image.network(
-                reference.imageUrl,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => Container(
-                  height: 240,
-                  color: scheme.surfaceContainerHighest,
-                  child: const Icon(Icons.image_not_supported_outlined),
-                ),
-            ),
+            child: RefImage(url: reference.imageUrl, fit: BoxFit.contain),
           ),
         ),
         const SizedBox(height: 16),

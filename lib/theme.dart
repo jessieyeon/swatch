@@ -86,7 +86,13 @@ ThemeData _base({required Color bg, required Color line, required Color muted}) 
       checkmarkColor: Colors.white,
       side: BorderSide(color: line),
       shape: const StadiumBorder(),
-      labelStyle: const TextStyle(fontFamily: _font, fontSize: 13, color: SwatchColors.ink),
+      // 고른 칩은 먹색 바탕이라 글씨를 흰색으로 (WidgetStateColor는 칩이 상태마다 풀어 쓴다)
+      labelStyle: TextStyle(
+        fontFamily: _font,
+        fontSize: 13,
+        color: WidgetStateColor.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? Colors.white : SwatchColors.ink),
+      ),
       secondaryLabelStyle: const TextStyle(fontFamily: _font, fontSize: 13, color: Colors.white),
     ),
     filledButtonTheme: FilledButtonThemeData(
