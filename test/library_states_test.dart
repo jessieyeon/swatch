@@ -79,4 +79,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(OutlinedButton, '선택'), findsOneWidget);
   });
+
+  testWidgets('S1-10 여러 개 삭제: 확인하면 DELETE 후 카드가 사라진다', (tester) async {
+    final repo = FakeReferenceRepository(seed: sampleReferences);
+    await tester.pumpWidget(_app(repo));
+    await tester.pumpAndSettle();
+    await openTab(tester, '보관함');
+
+    await tester.tap(find.widgetWithText(OutlinedButton, '선택'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ReferenceCard).first);
+    await tester.tap(find.byType(ReferenceCard).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('삭제'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('지우기'));
+    await tester.pumpAndSettle();
+
+    expect(repo.deleted, hasLength(2));
+    expect(find.byType(ReferenceCard), findsNothing);
+    expect(find.text('2개를 지웠어요'), findsOneWidget);
+  });
 }

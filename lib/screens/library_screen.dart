@@ -162,7 +162,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
-  // S1-10 삭제 확인 — 확인 대화상자 후 SnackBar로만 결과를 보여 준다 (P03 · P05)
+  // S1-10 삭제 확인 — 확인 대화상자 후 DELETE, 결과는 SnackBar (P03 · P05)
   Future<void> _delete() async {
     final count = _selected.length;
     final ok = await showDialog<bool>(
@@ -181,8 +181,23 @@ class _LibraryScreenState extends State<LibraryScreen> {
       ),
     );
     if (!mounted || ok != true) return;
-    _endSelect();
-    showDemoSnackBar(context, '$count개를 지웠어요 (데모 — 실제로 지우지 않음)');
+    try {
+      // DELETE /references/:id — 고른 것마다. ViewModel 목록에서도 빠져 보드 화면에 바로 반영
+      final vm = context.read<ReferenceViewModel>();
+      for (final id in _selected.toList()) {
+        await vm.delete(id);
+      }
+      if (!mounted) return;
+      _endSelect();
+      showDemoSnackBar(context, '$count개를 지웠어요');
+    } catch (_) {
+      // 실패하면 남은 선택을 그대로 두어 다시 시도할 수 있게 (P09)
+      if (mounted) {
+        setState(() => _selected.removeWhere(
+            (id) => !context.read<ReferenceViewModel>().items.any((r) => r.id == id)));
+        showDemoSnackBar(context, '지우지 못했어요. 서버를 확인하고 다시 시도해 주세요.');
+      }
+    }
   }
 
   @override
