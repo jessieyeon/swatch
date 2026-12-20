@@ -102,12 +102,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         .headlineSmall
                         ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5),
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    '물어보거나, 레퍼런스를 저장하거나, 떠오른 생각을 적어 두세요.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: SwatchColors.inkMuted, fontSize: 14),
-                  ),
                   const SizedBox(height: 24),
                   _Composer(
                     controller: _input,
