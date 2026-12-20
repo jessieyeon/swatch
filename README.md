@@ -138,9 +138,9 @@ v2(기말) 기준. 요소 표는 `docs/디자인가이드.md` 0절.
 |---|---|---|---|---|
 | H-1 | 홈 | `lib/screens/home_screen.dart` | 첫 화면 · 탭 | H1-1 ~ H1-6 · A-1 |
 | H-2 | 찾은 레퍼런스 | `lib/screens/search_result_screen.dart` | 쌓기(push) | (v1 S6) |
-| B-1 | 보드 목록 | `lib/screens/boards_screen.dart` | 탭 | B1-1 ~ B1-3 |
+| B-1 | 보드 목록 | `lib/screens/boards_screen.dart` | 탭 | B1-1 ~ B1-4 |
 | B-2 | 보드 갤러리 | `lib/screens/board_detail_screen.dart` | 쌓기(push) | B2-1 ~ B2-8 |
-| L-1 | 보관함 | `lib/screens/library_screen.dart` | 탭 | L1-1 ~ L1-5 |
+| L-1 | 보관함 | `lib/screens/library_screen.dart` | 탭 | L1-1 ~ L1-6 |
 | M-2 | 공유 시트 (다크패턴 예시) | `lib/screens/share_sheet.dart` | 덮기(bottom sheet) | M2-1 ~ M2-4 |
 | M-1 | 저장 시트 | `lib/screens/save_sheet.dart` | 덮기(modal) | M1-0 ~ M1-6 |
 
