@@ -31,3 +31,4 @@
 | 12/16 | 문서 정리: goal 4절 · 11절 단계 3 완료, README 구조(viewmodels · 테스트 · 패키지 2개), mock_server README(POST · PATCH, db.json 변경 주의), menu 체크, evidence 3줄 | 문서만 | 14일차: 디자인 업그레이드 (은서 레퍼런스) |
 | 12/20 | 디자인 가이드에 v2 기준(0절) 추가: 색 · 흑백 규칙, 화면 8개(H · B · L · M), 요소 번호, 움직임 2개. v1 표는 기록으로 남김 | 문서만 | goal · menu 화면 표 맞추기 |
 | 12/20 | goal 4절 화면 표 · 7~9절과 menu를 v2 화면 번호로 맞춤, 핀 · 공유 · 기록은 이번 범위에서 뺀 것으로 기록 | 문서만 | 테마 · 픽셀 아이콘 |
+| 12/20 | v2 색 · 글꼴 테마(theme.dart) 추가, Space Mono 글꼴 | analyze 0 · test 19 · build web 성공 | 픽셀 아이콘 |
