@@ -1,5 +1,5 @@
 // L-1 보관함 (탭) — 레퍼런스와 메모를 한곳에서 본다. 요소 번호는 docs/디자인가이드.md 0-3과 같다
-// │ L1-1  │ Text + OutlinedButton                │ 보관함 제목 · 내보내기 │ —   │
+// │ L1-1  │ Text                                 │ 보관함 제목           │ —   │
 // │ L1-2  │ TextField (검색)                    │ 보관함 검색          │ P06 │
 // │ L1-3  │ ChoiceChip + FilterChip              │ 종류 칩(전체 · 레퍼런스 · 메모) + 태그 칩 │ P06 │
 // │ L1-4  │ GridView + 사진 카드 · 메모 카드      │ 2열 그리드           │ P08 │
@@ -25,7 +25,6 @@ import '../viewmodels/memo_view_model.dart';
 import '../viewmodels/reference_view_model.dart';
 import '../widgets.dart';
 import 'board_detail_screen.dart';
-import 'export_screen.dart';
 import 'reference_detail.dart';
 import 'save_sheet.dart';
 import 'search_result_screen.dart';
@@ -214,19 +213,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             ?.copyWith(fontWeight: FontWeight.w700)),
                   ],
                 ),
-                // L1-1 내보내기 → L-2 (다크패턴 예시 ✕/○)
-                actions: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const ExportScreen()),
-                      ),
-                      child: const Text('내보내기'),
-                    ),
-                  ),
-                ],
               ),
         // S1-11 상세 2단 (넓은 화면)
         body: wide
