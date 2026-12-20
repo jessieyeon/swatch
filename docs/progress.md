@@ -44,3 +44,4 @@
 | 12/20 | 은서 검사(맥, swatch-demo): analyze 0 · test 32 통과 · build web 성공. 화면 검사 1: 홈 글자가 많다 → 입력창 예시를 '핑크색 레퍼런스 찾아줘.'로 | analyze 0 · test 32 · build web 성공 | 화면 검사 계속 |
 | 12/20 | 화면 검사 2: H1-2 제목 아래 설명 줄 삭제(은서: 둘 다 지워줘) | analyze 0 · test 32 · build web 성공 | H1-5 안내 줄 |
 | 12/20 | 화면 검사 2: H1-5 입력창 아래 기본 안내 줄 숨김. 적기 시작하면 AI 고른 모드 '(준비된 답)'은 그대로 보임 | analyze 0 · test 32 · build web 성공 | 다음 화면 검사 |
+| 12/20 | 은서 검사 3: 갤러리(B-2)에 삭제 버튼 추가. 확인 창(취소 · 삭제 같은 크기) → DELETE /references/<id> → 보드 · 보관함에서 바로 빠짐. 테스트 1개 | analyze 0 · test 33 · build web 성공 | 공유 버튼 |

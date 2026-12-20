@@ -66,6 +66,16 @@ class FakeReferenceRepository implements ReferenceRepository {
     return saved;
   }
 
+  /// DELETE 흉내 — 목록에서 뺀다
+  final List<String> deleted = [];
+
+  @override
+  Future<void> delete(String id) async {
+    if (fail) throw Exception('가짜 서버 오류');
+    references.removeWhere((r) => r.id == id);
+    deleted.add(id);
+  }
+
   /// PATCH 흉내 — boardId만 바꾼다
   @override
   Future<Reference> moveToBoard(String id, String boardId) async {

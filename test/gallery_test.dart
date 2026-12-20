@@ -7,8 +7,9 @@ import 'package:swatch_v2/viewmodels/reference_view_model.dart';
 
 import 'fakes.dart';
 
-Future<void> _open(WidgetTester tester, {bool reduceMotion = false}) async {
-  final vm = ReferenceViewModel(FakeReferenceRepository(seed: sampleReferences));
+Future<FakeReferenceRepository> _open(WidgetTester tester, {bool reduceMotion = false}) async {
+  final repo = FakeReferenceRepository(seed: sampleReferences);
+  final vm = ReferenceViewModel(repo);
   await vm.load();
   await tester.pumpWidget(ChangeNotifierProvider.value(
     value: vm,
@@ -20,6 +21,7 @@ Future<void> _open(WidgetTester tester, {bool reduceMotion = false}) async {
     ),
   ));
   await tester.pumpAndSettle();
+  return repo;
 }
 
 void main() {
@@ -44,5 +46,26 @@ void main() {
     await tester.pump(); // 애니메이션 없이 바로
     await tester.pump();
     expect(find.text('#레이아웃'), findsOneWidget);
+  });
+
+  testWidgets('삭제: 확인 창에서 삭제를 누르면 DELETE 후 카드가 줄어든다', (tester) async {
+    final repo = await _open(tester);
+    expect(find.text('1 / 2'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('삭제'));
+    await tester.pumpAndSettle();
+    expect(find.text('이 레퍼런스를 지울까요?'), findsOneWidget);
+
+    // 취소하면 그대로
+    await tester.tap(find.text('취소'));
+    await tester.pumpAndSettle();
+    expect(repo.deleted, isEmpty);
+
+    await tester.tap(find.byTooltip('삭제'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '삭제'));
+    await tester.pumpAndSettle();
+    expect(repo.deleted, hasLength(1));
+    expect(find.text('1 / 1'), findsOneWidget);
   });
 }

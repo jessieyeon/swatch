@@ -6,7 +6,8 @@
 // │ B2-3 │ TicketCard 뒷면          │ 전체 코멘트 · 태그 · 출처 · 저장한 날   │ P06 │
 // │ B2-4 │ IconButton × 2           │ 이전 · 다음 (밀어서도 넘김)            │ P07 │
 // │ B2-5 │ 독(썸네일 + 뒤집기)        │ 건너뛰기 · 뒤집기                      │ P06 · P07 │
-// │ B2-6 │ LoadingView · ErrorView · EmptyView │ 4상태                     │ P01 · P09 │
+// │ B2-6 │ IconButton(삭제)          │ 확인 창 → DELETE, 같은 크기 버튼(정직한 계층) │ P01 │
+// │ B2-7 │ LoadingView · ErrorView · EmptyView │ 4상태                     │ P01 · P09 │
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -32,7 +33,7 @@ class BoardDetailScreen extends StatelessWidget {
       data: monoTheme,
       child: Builder(builder: (context) {
         Widget body;
-        // B2-6 로딩 · 오류 · 빈 · 데이터
+        // B2-7 로딩 · 오류 · 빈 · 데이터
         if (vm.loading) {
           body = const LoadingView(label: '보드를 여는 중…');
         } else if (vm.error != null) {
@@ -98,6 +99,35 @@ class _GalleryState extends State<_Gallery> {
     }
   }
 
+  /// B2-6 확인 창 — 되돌릴 수 없어서 한 번 묻는다. 취소 · 삭제 버튼은 같은 크기(정직한 버전).
+  Future<void> _confirmDelete(Reference r) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('이 레퍼런스를 지울까요?'),
+        content: Text('‘${r.title}’이(가) 보드와 보관함에서 모두 사라져요.'),
+        actions: [
+          OutlinedButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('취소'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('삭제'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await context.read<ReferenceViewModel>().delete(r.id);
+      messenger.showSnackBar(const SnackBar(content: Text('삭제했어요')));
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text('삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요.')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = widget.items;
@@ -148,6 +178,12 @@ class _GalleryState extends State<_Gallery> {
                     ),
                     Text('${index + 1} / ${items.length}',
                         style: monoLabel.copyWith(fontSize: 12, color: SwatchColors.ink)),
+                    // B2-6 삭제 — 지금 보는 카드
+                    IconButton(
+                      tooltip: '삭제',
+                      onPressed: () => _confirmDelete(current),
+                      icon: const Icon(Icons.delete_outline),
+                    ),
                   ],
                 ),
               ),
