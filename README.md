@@ -16,26 +16,35 @@
 - 사용 상황: 이동 중 폰으로 좋은 디자인을 발견하면 저장하고, 프로젝트를 시작할 때 노트북 · 태블릿에서 다시 꺼내 본다
 
 ### 스크린샷
-왼쪽부터 v1(현행 Pinterest) → v2. 화면별 전체 캡처는 [docs/screenshots](docs/screenshots).
+v2(기말) 화면. 전체 캡처는 [docs/screenshots/v2](docs/screenshots/v2), 중간(v1) 캡처는 [docs/screenshots](docs/screenshots).
 
-| v1 현행 | v2 화면 A | v2 화면 B | v2 화면 C | v2 넓은 화면 |
+| H-1 홈 | M-1 저장 시트 | B-2 보드 갤러리 | B-2 뒤집기 | L-1 보관함 |
 |---|---|---|---|---|
-| <img src="docs/screenshots/01_v1_current.jpg" width="140" alt="v1 현행"> | <img src="docs/screenshots/02_v2_a.jpg" width="140" alt="v2 A"> | <img src="docs/screenshots/03_v2_b.jpg" width="140" alt="v2 B"> | <img src="docs/screenshots/04_v2_c.jpg" width="140" alt="v2 C"> | <img src="docs/screenshots/05_v2_wide.jpg" width="260" alt="v2 넓은 화면"> |
-| Pinterest 내 보드 (현행) | S-1 보관함 | S-3 저장 시트 | S-6 검색 결과 | S-1 넓은 화면 2단 |
+| <img src="docs/screenshots/v2/02_홈_AI.jpg" width="150" alt="홈 — AI가 모드를 고름"> | <img src="docs/screenshots/v2/09_저장시트.jpg" width="150" alt="저장 시트"> | <img src="docs/screenshots/v2/04_갤러리.jpg" width="150" alt="보드 갤러리"> | <img src="docs/screenshots/v2/05_갤러리_뒷면.jpg" width="150" alt="카드 뒷면"> | <img src="docs/screenshots/v2/08_보관함.jpg" width="150" alt="보관함"> |
+| 입력 하나 → AI가 찾기 · 저장 · 메모 중 하나를 고름 | 사진첩 · 이유 · AI 보드/키워드 제안 | 흑백 UI, 그림은 원래 색 | 내 노트 · 태그 · 출처 | 레퍼런스 + 메모 |
+
+**다크패턴 예시 (M-2 공유 시트, 특정옵션 사전선택)** — ✕ 다크패턴 / ○ 정직한 버전
+
+| ✕ 미리 켜짐 · 설명 흐림 | ○ 꺼진 채 시작 · 설명 또렷 |
+|---|---|
+| <img src="docs/screenshots/v2/06_공유시트_다크패턴.jpg" width="200" alt="공유 시트 다크패턴"> | <img src="docs/screenshots/v2/07_공유시트_정직한버전.jpg" width="200" alt="공유 시트 정직한 버전"> |
 
 ### 설명
 1. 포스터 · 웹/앱 디자인 · 타이포그래피 레퍼런스를 모으면서, 어떤 점이 좋았는지 저장 이유를 함께 기록하는 앱이다.
 2. 현행 Pinterest는 저장은 쉽지만 다시 찾기 어렵고(저니 감정 최저점 — “찾고 싶은 핀이 어디 있는지 잘 모르겠어요” 2026-08-14 ★5), 내 보드에 추천 · 광고가 끼어들며, 저장한 이유를 남길 곳이 없다.
-3. v2의 핵심 가치: 모으고(저장하며 이유 · 태그를 남긴다) · 찾고(이유 · 태그로 다시 찾는다) · 묶는다(프로젝트별 보드로 한 번에 정리한다).
+3. 핵심 가치: 모으고(사진첩에서 고르며 이유를 남긴다) · 찾고(홈 입력 하나로, 이유 · 태그로) · 넘겨 본다(보드를 갤러리처럼).
 
-### 새로운 기능
-v2에서 바뀐 것 3개 — 원칙 카드(`docs/원칙카드.md`)의 P번호와 연결합니다.
+### 기말(v2.0)에서 새로 넣은 것
 
-| P번호 | 바뀐 것 (화면 · 요소 번호) | 근거 (리뷰 · 원칙) |
+| 무엇 | 화면 · 요소 번호 | 기말 요구 |
 |---|---|---|
-| P06 | 저장 시트 S3-3 ‘저장 이유’ · 상세 S2-3 · 보관함 검색 S1-1 → 검색 결과 S6-3에 이유 문장 | “이 사진의 어떤 점이 좋았는지 사진마다 구체적으로 메모를 하고 싶습니다.” ★5 · 2026-01-16 — 기억보다 인식 |
-| P08 | 보관함 S1-3 — 내가 저장한 것만 사진으로 (추천 · 광고 없음) | “내가 저장해놓은 사진들 보려고 들어갔는데 왜 more idaes가 먼저 나오는 거죠?” ★3 · 2025-12-08 — 미니멀 디자인 |
-| P07 | 보관함 S1-4 선택 모드 · S1-5 정리 액션바 — 여러 개를 한 번에 옮기기 · 지우기 (결과는 화면 표시만) | “여러개 선택되서 지우기 같은 기능이 없는 건가요?” ★5 · 2026-02-15 — 유연성과 효율성 |
+| 결정 AI — 입력을 보고 찾기 · 저장 · 메모를 먼저 고름, 저장할 때 보드 · 키워드 제안 (준비된 답, AI 표시, 눌러야 반영) | H1-5 · M1-3 | Decision model · AI 협업 |
+| 애니메이션 2개 — 저장 도토리 · 카드 뒤집기 (Reduce Motion 존중) | M1-5 · B2-2 | 애니메이션 |
+| 다크패턴 예시 1개 — 공유 시트의 특정옵션 사전선택, ✕/○ 토글 | M2-1 ~ M2-4 | 다크패턴 |
+| 쓰기 — POST(저장 · 메모 · 새 보드) · PATCH(옮기기 · 보드 편집) · DELETE(삭제 · 보드 삭제) | `lib/data/` | json-server 쓰기 |
+| 사진첩에서 고르기 (image_picker) | M1-1 | 실기기 기능 |
+
+아키텍처 그림과 데이터 흐름은 [docs/아키텍처.md](docs/아키텍처.md).
 
 ## 1. 실행 방법 — 터미널 2개
 
@@ -54,6 +63,7 @@ curl http://localhost:3000/references    # 확인: 레퍼런스 20개 JSON 배�
 ```bash
 flutter pub get && flutter run    # 저장소 루트(pubspec.yaml 있는 곳)에서
 flutter run -d chrome             # 웹으로 볼 때
+flutter run --dart-define=API_BASE=http://<맥 IP>:3000   # 아이폰 실기기 (맥과 같은 와이파이)
 ```
 
 ### 상태 화면 시연 — `DEMO_STATE`
@@ -77,15 +87,16 @@ swatch/
 │   ├── pixel_icon.dart       # 10×10 픽셀 아이콘 · 색 타일 (CustomPainter)
 │   ├── acorn_drop.dart       # 저장 도토리 애니메이션 (Reduce Motion이면 생략)
 │   ├── config.dart           # 서버 주소(API_BASE) · DEMO_STATE · 이미지 주소 — 주소는 여기 한 곳
-│   ├── data/                 # Repository — 서버 호출(GET · POST · PATCH)은 여기에만
-│   │   ├── reference_repository.dart  # GET /references · POST(저장) · PATCH(보드 옮기기)
-│   │   ├── board_repository.dart      # GET /boards · /tags · /aiTypeSuggestions · POST /boards
+│   ├── data/                 # Repository — 서버 호출(GET · POST · PATCH · DELETE)은 여기에만
+│   │   ├── reference_repository.dart  # GET /references · POST(저장) · PATCH(보드 옮기기) · DELETE
+│   │   ├── board_repository.dart      # GET /boards · /tags · /aiTypeSuggestions · POST · PATCH · DELETE /boards
 │   │   ├── memo_repository.dart       # GET · POST /memos (H-1 메모)
 │   │   ├── photo_source.dart          # 사진첩에서 고르기(image_picker) → data URL
-│   │   └── http_json.dart             # 공통 GET · POST · PATCH (타임아웃 · UTF-8 · DEMO_STATE)
+│   │   ├── ai_repository.dart         # 결정 AI 자리 — 지금은 준비된 답(PreparedAiRepository)
+│   │   └── http_json.dart             # 공통 GET · POST · PATCH · DELETE (타임아웃 · UTF-8 · DEMO_STATE)
 │   ├── viewmodels/           # Provider(ChangeNotifier) — 화면 여러 개가 같이 보는 상태
 │   │   ├── reference_view_model.dart  # 레퍼런스 목록 · 4상태 · 태그 · 저장 · 옮기기 · 보드별 개수
-│   │   ├── board_view_model.dart      # 보드 · 태그 목록 · 새 보드
+│   │   ├── board_view_model.dart      # 보드 · 태그 목록 · 새 보드 · 편집 · 삭제
 │   │   ├── memo_view_model.dart       # 메모 목록 · 4상태 · 메모 남기기
 │   │   ├── home_view_model.dart       # H-1 입력 · 모드 · 결정 AI(찾기/저장/메모 고르기)
 │   │   └── save_suggestions.dart      # M1-3 결정 AI(보드 · 키워드 제안)
@@ -112,12 +123,16 @@ swatch/
 │   ├── view_models_test.dart     # ViewModel 단위 테스트
 │   └── shared_state_test.dart    # Provider 공유 상태 (옮기기 PATCH · 새 보드 POST)
 ├── mock_server/
-│   ├── db.json               # [필수] GET 데이터 (references · boards · tags · aiTypeSuggestions)
+│   ├── db.json               # [필수] 데이터 (references · boards · tags · aiTypeSuggestions · memos)
 │   ├── public/images/        # 레퍼런스 이미지 20장
 │   ├── package.json          # json-server 0.17.4 고정 · npm start
 │   ├── api/index.js · vercel.json   # (가산) 읽기 전용 배포
 │   └── README.md
 └── docs/
+    ├── 아키텍처.md           # 3층 구조 그림 · 4상태 · 데이터 흐름 3개 (PNG: 아키텍처그림/)
+    ├── 스토어페이지.md       # 스토어 페이지 초안
+    ├── 사용자리뷰.md         # 리뷰 질문지 · 기록표
+    ├── progress.md · evidence.md · goal.md · menu.md   # 기말 진행 기록 · 발표 근거 · 계획
     ├── 디자인가이드.md       # 화면 목록 · 원칙 P01–P10 · 요소 분석 · 가이드 글 · 상태관리 포인트
     ├── 원칙카드.md           # 5칸 양식 (원칙 · 근거 · 적용 · 시연 · 판단) — P06
     ├── prompt-log.md         # 요청 · AI 결과 · 판단 · 이유
@@ -146,5 +161,6 @@ v2(기말) 기준. 요소 표는 `docs/디자인가이드.md` 0절.
 
 ## 4. 데모 영상 · 배포
 
-- 데모 영상 1분: https://youtu.be/gx2-YEAUiAY
+- 중간(v1) 데모 영상 1분: https://youtu.be/gx2-YEAUiAY
+- 기말(v2.0) 30초 실기기 영상 · 6분 발표 영상: `[12/21~23 추가]`
 - 배포 URL: 앱 https://swatch-app-kappa.vercel.app · 데이터(GET만) https://swatch-mockserver.vercel.app
