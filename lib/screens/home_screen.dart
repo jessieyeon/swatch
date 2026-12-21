@@ -2,9 +2,10 @@
 // │ H1-1 │ PixelTile × 5               │ 브랜드 타일                        │ —         │
 // │ H1-2 │ Text                        │ 질문 제목                          │ P08       │
 // │ H1-3 │ TextField                   │ 입력창                             │ P07       │
-// │ H1-4 │ IconButton(+) + ChoiceChip  │ + 옵션(찾기 · 저장 · 메모), 평소 숨김 │ P08       │
+// │ H1-4 │ ChoiceChip × 3              │ 저장 · 찾기 · 메모 칩, 늘 보임      │ P08       │
 // │ H1-5 │ Text + AI 표시              │ 결정 AI가 고른 모드 안내            │ P01 · P03 │
 // │ H1-6 │ IconButton                  │ 보내기                             │ P01       │
+// │ H1-7 │ IconButton(?)               │ 처음 쓰는 사람 안내 → M-4           │ P10       │
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -13,6 +14,7 @@ import '../theme.dart';
 import '../viewmodels/home_view_model.dart';
 import '../viewmodels/memo_view_model.dart';
 import '../widgets.dart';
+import 'help_sheet.dart';
 import 'save_sheet.dart';
 import 'search_result_screen.dart';
 
@@ -69,6 +71,19 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final home = context.watch<HomeViewModel>();
     return Scaffold(
+      // H1-7 ? — 처음 쓰는 사람이 + · 뒤집기 · 선택을 몰라서 (사용자 리뷰 A-3). 제목 없이 버튼만
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        actions: [
+          IconButton(
+            tooltip: '사용 안내',
+            onPressed: () => showHelpSheet(context),
+            icon: const Icon(Icons.help_outline),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -93,9 +108,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   const SizedBox(height: 28),
-                  // H1-2 질문 제목
+                  // H1-2 질문 제목 — 저장이 먼저 떠오르게 '모으기'로 (사용자 리뷰 A-2)
                   Text(
-                    '오늘은 무엇을 찾고 있나요?',
+                    '오늘은 어떤 레퍼런스를 모을까요?',
                     textAlign: TextAlign.center,
                     style: Theme.of(context)
                         .textTheme
@@ -121,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// H1-3 입력창 + H1-4 + 옵션 + H1-6 보내기
+/// H1-3 입력창 + H1-4 모드 칩 + H1-6 보내기
 class _Composer extends StatelessWidget {
   const _Composer({
     required this.controller,
@@ -156,6 +171,7 @@ class _Composer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextField(
+            onTapOutside: dismissKeyboard, // 바깥 누르면 키보드 닫기
             controller: controller,
             minLines: 2,
             maxLines: 6,
@@ -172,39 +188,21 @@ class _Composer extends StatelessWidget {
           ),
           Row(
             children: [
-              // H1-4 + — 눌러야 찾기 · 저장 · 메모 칩이 보인다
-              IconButton(
-                tooltip: home.optionsOpen ? '옵션 닫기' : '옵션 열기',
-                onPressed: vm.toggleOptions,
-                icon: AnimatedRotation(
-                  // 왜 움직이나: +가 ✕로 돌아가 '열림'을 알린다. Reduce Motion이면 바로 바뀐다.
-                  turns: home.optionsOpen ? 0.125 : 0,
-                  duration: MediaQuery.of(context).disableAnimations
-                      ? Duration.zero
-                      : const Duration(milliseconds: 180),
-                  child: const Icon(Icons.add),
-                ),
-                style: IconButton.styleFrom(
-                  side: const BorderSide(color: SwatchColors.lineStrong),
-                ),
-              ),
-              const SizedBox(width: 6),
+              // H1-4 저장 · 찾기 · 메모 칩 — 늘 보인다, 앱 목적인 저장이 먼저 (12/21 은서 검사)
               Expanded(
-                child: home.optionsOpen
-                    ? Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (final m in HomeMode.values)
-                            ChoiceChip(
-                              label: Text(m.label),
-                              selected: home.userPicked && home.mode == m,
-                              showCheckmark: false,
-                              onSelected: (_) => vm.pick(m),
-                            ),
-                        ],
-                      )
-                    : const SizedBox.shrink(),
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final m in HomeMode.values)
+                      ChoiceChip(
+                        label: Text(m.label),
+                        selected: home.userPicked && home.mode == m,
+                        showCheckmark: false,
+                        onSelected: (_) => vm.pick(m),
+                      ),
+                  ],
+                ),
               ),
               // H1-6 보내기
               IconButton.filled(
@@ -241,7 +239,7 @@ class _AiHint extends StatelessWidget {
     } else if (home.aiMode != null) {
       ai = true;
       // 지금 AI는 준비된 답이라는 것을 숨기지 않는다 (발표 · 리뷰에서도 같은 설명)
-      message = '‘${home.aiMode!.label}’ 같아요 (준비된 답). 다르면 + 를 눌러 바꿔 주세요.';
+      message = '‘${home.aiMode!.label}’ 같아요 (준비된 답). 다르면 아래 칩을 눌러 바꿔 주세요.';
     } else {
       // 아무것도 안 적었을 땐 안내를 숨긴다 (은서 검사: 홈 글자 줄이기). 높이는 남겨 흔들림 방지
       message = null;
