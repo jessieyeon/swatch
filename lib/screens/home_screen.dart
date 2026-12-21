@@ -93,9 +93,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   const SizedBox(height: 28),
-                  // H1-2 질문 제목
+                  // H1-2 질문 제목 — 저장이 먼저 떠오르게 '모으기'로 (사용자 리뷰 A-2)
                   Text(
-                    '오늘은 무엇을 찾고 있나요?',
+                    '오늘은 어떤 레퍼런스를 모을까요?',
                     textAlign: TextAlign.center,
                     style: Theme.of(context)
                         .textTheme

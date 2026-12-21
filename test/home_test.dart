@@ -48,7 +48,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('오늘은 무엇을 찾고 있나요?'), findsOneWidget);
+    expect(find.text('오늘은 어떤 레퍼런스를 모을까요?'), findsOneWidget);
     expect(find.widgetWithText(ChoiceChip, '메모'), findsNothing); // 평소엔 숨김 (H1-4)
 
     await tester.enterText(find.byType(TextField), '랜딩 첫 화면은 로고 하나만 크게');
