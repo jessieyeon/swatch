@@ -211,6 +211,10 @@ class ReferenceGrid extends StatelessWidget {
   }
 }
 
+/// 입력칸 바깥을 누르면 키보드를 닫는다 (사용자 리뷰 A-1: 아이폰에서 키보드가 안 닫힘).
+/// TextField · TextFormField의 onTapOutside에 넘긴다. 바깥 버튼 탭은 그대로 동작한다.
+void dismissKeyboard(PointerDownEvent _) => FocusManager.instance.primaryFocus?.unfocus();
+
 void showDemoSnackBar(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()

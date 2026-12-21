@@ -65,4 +65,21 @@ void main() {
     expect(memos.memos.single.text, '랜딩 첫 화면은 로고 하나만 크게');
     expect(find.text('메모를 보관함에 남겼어요'), findsOneWidget);
   });
+
+  testWidgets('입력칸 바깥을 누르면 키보드가 닫힌다 (사용자 리뷰 A-1)', (tester) async {
+    await tester.pumpWidget(SwatchApp(
+      references: FakeReferenceRepository(seed: sampleReferences),
+      boards: FakeBoardRepository(),
+      memos: FakeMemoRepository(),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue); // 키보드 열림
+
+    await tester.tapAt(const Offset(10, 300)); // 화면 왼쪽 빈 곳
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isFalse); // 키보드 닫힘
+  });
 }

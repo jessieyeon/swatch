@@ -99,6 +99,7 @@ class _SaveSheetState extends State<SaveSheet> {
       builder: (context) => AlertDialog(
         title: Text(title),
         content: TextField(
+          onTapOutside: dismissKeyboard, // 바깥 누르면 키보드 닫기
           controller: controller,
           autofocus: true,
           decoration: InputDecoration(hintText: hint),
@@ -340,6 +341,7 @@ class _SaveSheetState extends State<SaveSheet> {
                   const SizedBox(height: 16),
                   // M1-0 제목 — 비어 있으면 저장하지 않는다
                   TextFormField(
+                    onTapOutside: dismissKeyboard, // 바깥 누르면 키보드 닫기
                     controller: _title,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
@@ -353,6 +355,7 @@ class _SaveSheetState extends State<SaveSheet> {
                   // M1-1 이미지 링크 — '링크 붙이기'를 눌렀을 때만
                   if (_showLink && _photo == null)
                   TextFormField(
+                    onTapOutside: dismissKeyboard, // 바깥 누르면 키보드 닫기
                     controller: _link,
                     keyboardType: TextInputType.url,
                     decoration: const InputDecoration(
@@ -366,6 +369,7 @@ class _SaveSheetState extends State<SaveSheet> {
                   const SizedBox(height: 16),
                   // M1-2 왜 좋았나요? — 갤러리 카드 아래 코멘트가 된다 · 비거나 너무 짧으면 막는다 (P05)
                   TextFormField(
+                    onTapOutside: dismissKeyboard, // 바깥 누르면 키보드 닫기
                     controller: _reason,
                     validator: validateReason,
                     minLines: 2,
@@ -383,6 +387,7 @@ class _SaveSheetState extends State<SaveSheet> {
                   _aiSuggestions(suggestedTypes, boards, tags),
                   const SizedBox(height: 8),
                   TextFormField(
+                    onTapOutside: dismissKeyboard, // 바깥 누르면 키보드 닫기
                     controller: _type,
                     decoration: const InputDecoration(
                       labelText: '유형',

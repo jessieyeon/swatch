@@ -156,6 +156,7 @@ class _Composer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextField(
+            onTapOutside: dismissKeyboard, // 바깥 누르면 키보드 닫기
             controller: controller,
             minLines: 2,
             maxLines: 6,

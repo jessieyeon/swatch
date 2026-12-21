@@ -308,6 +308,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
           child: TextField(
+            onTapOutside: dismissKeyboard, // 바깥 누르면 키보드 닫기
             controller: _searchController,
             textInputAction: TextInputAction.search,
             onSubmitted: _openSearch,

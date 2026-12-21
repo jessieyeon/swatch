@@ -40,6 +40,7 @@ class _BoardsScreenState extends State<BoardsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
+              onTapOutside: dismissKeyboard, // 바깥 누르면 키보드 닫기
               controller: name,
               autofocus: true,
               decoration: const InputDecoration(
@@ -47,6 +48,7 @@ class _BoardsScreenState extends State<BoardsScreen> {
             ),
             const SizedBox(height: 12),
             TextField(
+              onTapOutside: dismissKeyboard, // 바깥 누르면 키보드 닫기
               controller: description,
               decoration: const InputDecoration(
                   labelText: '설명 (선택)', hintText: '예) 첫 화면 · 작품 카드 레이아웃'),
