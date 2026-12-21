@@ -82,4 +82,22 @@ void main() {
     await tester.pump();
     expect(tester.testTextInput.isVisible, isFalse); // 키보드 닫힘
   });
+
+  testWidgets('? 를 누르면 처음 쓰는 사람 안내가 뜨고 닫힌다 (사용자 리뷰 A-3)', (tester) async {
+    await tester.pumpWidget(SwatchApp(
+      references: FakeReferenceRepository(seed: sampleReferences),
+      boards: FakeBoardRepository(),
+      memos: FakeMemoRepository(),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('사용 안내'));
+    await tester.pumpAndSettle();
+    expect(find.text('스와치는 이렇게 써요'), findsOneWidget);
+    expect(find.text('도토리처럼 모아 두기'), findsOneWidget); // 저장이 첫 줄
+
+    await tester.tap(find.text('알겠어요'));
+    await tester.pumpAndSettle();
+    expect(find.text('스와치는 이렇게 써요'), findsNothing);
+  });
 }

@@ -5,6 +5,7 @@
 // │ H1-4 │ IconButton(+) + ChoiceChip  │ + 옵션(찾기 · 저장 · 메모), 평소 숨김 │ P08       │
 // │ H1-5 │ Text + AI 표시              │ 결정 AI가 고른 모드 안내            │ P01 · P03 │
 // │ H1-6 │ IconButton                  │ 보내기                             │ P01       │
+// │ H1-7 │ IconButton(?)               │ 처음 쓰는 사람 안내 → M-4           │ P10       │
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -13,6 +14,7 @@ import '../theme.dart';
 import '../viewmodels/home_view_model.dart';
 import '../viewmodels/memo_view_model.dart';
 import '../widgets.dart';
+import 'help_sheet.dart';
 import 'save_sheet.dart';
 import 'search_result_screen.dart';
 
@@ -69,6 +71,19 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final home = context.watch<HomeViewModel>();
     return Scaffold(
+      // H1-7 ? — 처음 쓰는 사람이 + · 뒤집기 · 선택을 몰라서 (사용자 리뷰 A-3). 제목 없이 버튼만
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        actions: [
+          IconButton(
+            tooltip: '사용 안내',
+            onPressed: () => showHelpSheet(context),
+            icon: const Icon(Icons.help_outline),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
