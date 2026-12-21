@@ -1,4 +1,4 @@
-// H-1 홈 테스트 — 결정 AI 규칙 · + 옵션 · 메모 저장(POST)이 보관함 상태에 들어가는지
+// H-1 홈 테스트 — 결정 AI 규칙 · 모드 칩 · 메모 저장(POST)이 보관함 상태에 들어가는지
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swatch_v2/main.dart';
@@ -39,7 +39,7 @@ void main() {
     });
   });
 
-  testWidgets('+ 를 눌러야 옵션 칩이 보이고, 메모로 보내면 POST /memos', (tester) async {
+  testWidgets('모드 칩은 저장 · 찾기 · 메모 순으로 늘 보이고, 메모로 보내면 POST /memos', (tester) async {
     final memos = FakeMemoRepository();
     await tester.pumpWidget(SwatchApp(
       references: FakeReferenceRepository(seed: sampleReferences),
@@ -49,14 +49,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('오늘은 어떤 레퍼런스를 모을까요?'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, '메모'), findsNothing); // 평소엔 숨김 (H1-4)
+    // H1-4 칩은 + 없이 늘 보이고, 저장이 맨 앞
+    final chips = tester
+        .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+        .map((c) => (c.label as Text).data)
+        .toList();
+    expect(chips, ['저장', '찾기', '메모']);
 
     await tester.enterText(find.byType(TextField), '랜딩 첫 화면은 로고 하나만 크게');
     await tester.pump();
     expect(find.text('AI'), findsOneWidget); // AI가 고른 모드에는 AI 표시
 
-    await tester.tap(find.byTooltip('옵션 열기'));
-    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, '메모'));
     await tester.pump();
     await tester.tap(find.byTooltip('메모로 보내기'));

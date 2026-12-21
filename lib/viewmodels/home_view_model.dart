@@ -1,15 +1,15 @@
 // ViewModel — H-1 홈 입력창의 모드(찾기 · 저장 · 메모)를 정한다.
 // 결정 AI(H1-5): 입력을 보고 AiRepository가 모드를 먼저 골라 준다.
 // 지금은 규칙 기반 준비된 답(guessMode) + 생각 중 로딩 — 화면에 'AI · 준비된 답'으로 표시한다.
-// 사용자가 + 옵션 칩으로 고르면 그 값이 이긴다 (P03).
+// 사용자가 모드 칩으로 고르면 그 값이 이긴다 (P03).
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
 import '../data/ai_repository.dart';
 
-/// H1-4 + 옵션 세 가지
-enum HomeMode { find, save, memo }
+/// H1-4 모드 칩 세 가지 — 칩은 이 순서로 보인다(저장이 먼저)
+enum HomeMode { save, find, memo }
 
 extension HomeModeLabel on HomeMode {
   String get label => switch (this) {
@@ -41,7 +41,6 @@ class HomeViewModel extends ChangeNotifier {
 
   String _text = '';
   HomeMode? _picked; // 사용자가 직접 고른 모드
-  bool _optionsOpen = false; // + 를 눌러야 칩이 보인다 (H1-4)
 
   // AI 답 — 어떤 글에 대한 답인지 같이 둔다 (글이 바뀌면 버린다)
   HomeMode? _answer;
@@ -51,7 +50,6 @@ class HomeViewModel extends ChangeNotifier {
   int _ask = 0; // 늦게 온 옛 답이 새 답을 덮지 않게
 
   String get text => _text;
-  bool get optionsOpen => _optionsOpen;
 
   /// AI에게 묻는 중 (H1-5에 '생각 중…')
   bool get thinking => _thinking;
@@ -102,11 +100,6 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggleOptions() {
-    _optionsOpen = !_optionsOpen;
-    notifyListeners();
-  }
-
   /// 같은 칩을 한 번 더 누르면 고른 것을 풀고 AI에게 맡긴다
   void pick(HomeMode m) {
     _picked = _picked == m ? null : m;
@@ -119,7 +112,6 @@ class HomeViewModel extends ChangeNotifier {
     _ask++;
     _text = '';
     _picked = null;
-    _optionsOpen = false;
     _thinking = false;
     notifyListeners();
   }

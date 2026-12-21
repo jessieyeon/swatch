@@ -24,7 +24,7 @@ class HelpSheet extends StatelessWidget {
     (
       PixelGlyph.acorn,
       '도토리처럼 모아 두기',
-      '홈 입력창의 + → 저장. 사진을 고르고 "왜 좋았는지"를 적으면 보관함에 들어가요.'
+      '홈 입력창 아래 저장을 누르고, 사진을 고르고 "왜 좋았는지"를 적으면 보관함에 들어가요.'
     ),
     (
       PixelGlyph.board,
@@ -35,7 +35,7 @@ class HelpSheet extends StatelessWidget {
     (
       PixelGlyph.find,
       '찾기 · 메모',
-      '"핑크색 포스터 뭐 있었지?"처럼 물으면 찾아 주고, 떠오른 생각은 메모로 남겨요. AI가 먼저 골라 주지만 + 에서 바꿀 수 있어요.'
+      '"핑크색 포스터 뭐 있었지?"처럼 물으면 찾아 주고, 떠오른 생각은 메모로 남겨요. AI가 먼저 골라 주지만 칩으로 바꿀 수 있어요.'
     ),
   ];
 

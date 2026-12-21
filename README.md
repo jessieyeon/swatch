@@ -103,7 +103,7 @@ swatch/
 │   ├── models.dart           # JSON → 객체 (Reference · Board · Memo)
 │   ├── widgets.dart          # LoadingView · ErrorView · EmptyView · 레퍼런스 카드 · RefImage · AiBadge
 │   └── screens/
-│       ├── home_screen.dart           # H-1 홈 — 질문 하나 + 입력창, + 옵션(찾기 · 저장 · 메모)
+│       ├── home_screen.dart           # H-1 홈 — 질문 하나 + 입력창, 모드 칩(저장 · 찾기 · 메모)
 │       ├── search_result_screen.dart  # H-2 찾은 레퍼런스 — GET /references?q=
 │       ├── boards_screen.dart         # B-1 보드 목록 — 사진 3장 꽂힌 보드 카드, 새 보드
 │       ├── board_detail_screen.dart   # B-2 보드 갤러리 — 흑백 UI, 티켓 카드 넘겨 보기 · 뒤집기
@@ -115,7 +115,7 @@ swatch/
 │   ├── fakes.dart                # 가짜 Repository · 가짜 사진첩 · 탭 누르기 도우미
 │   ├── widget_test.dart          # 3상태 화면 조각(로딩 · 오류→다시 시도 · 빈)
 │   ├── library_states_test.dart  # L-1 보관함 4상태
-│   ├── home_test.dart            # H-1 결정 AI 규칙 · + 옵션 · 메모 POST
+│   ├── home_test.dart            # H-1 결정 AI 규칙 · 모드 칩 · 메모 POST
 │   ├── gallery_test.dart         # B-2 넘기기 · 뒤집기 · Reduce Motion
 │   ├── save_sheet_test.dart      # M-1 입력 확인 · POST · 사진첩 · AI 제안
 │   ├── save_suggestions_test.dart# M1-3 AI 제안 규칙
