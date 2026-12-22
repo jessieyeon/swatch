@@ -49,6 +49,7 @@ v2(기말) 화면. 전체 캡처는 [docs/screenshots/v2](docs/screenshots/v2), 
 - 중간(v1) 데모 영상 1분: https://youtu.be/gx2-YEAUiAY
 - 기말(v2.0) 발표 영상: https://youtu.be/MFktLLR1Cmc
 - 기말(v2.0) 아이폰 실기기 영상: https://youtube.com/shorts/rydQtbY6yaQ
+- 기말(v2.0) 발표 자료: [docs/발표자료.pdf](docs/발표자료.pdf)
 - 배포 URL: 앱 https://swatch-app-kappa.vercel.app · 데이터(GET만) https://swatch-mockserver.vercel.app
 
 ## 2. 문제와 목적
@@ -143,6 +144,7 @@ swatch/
 └── docs/
     ├── 아키텍처.md           # 3층 구조 그림 · 4상태 · 데이터 흐름 3개 (PNG: 아키텍처그림/)
     ├── 스토어페이지.md       # 스토어 페이지
+    ├── 발표자료.pdf         # 기말 발표 자료 (11장)
     ├── 사용자리뷰.md         # 리뷰 질문지 · 기록표
     ├── progress.md · evidence.md · goal.md · menu.md   # 기말 진행 기록 · 발표 근거 · 계획
     ├── 디자인가이드.md       # 화면 목록 · 원칙 P01–P10 · 요소 분석 · 가이드 글 · 상태관리 포인트
