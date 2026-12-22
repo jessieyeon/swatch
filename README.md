@@ -1,6 +1,6 @@
 # 스와치 v2
 
-## 앱 소개
+## 1. 앱 소개
 
 ### 앱 이름
 스와치 v2
@@ -44,37 +44,50 @@ v2(기말) 화면. 전체 캡처는 [docs/screenshots/v2](docs/screenshots/v2), 
 | 쓰기 — POST(저장 · 메모 · 새 보드) · PATCH(옮기기 · 보드 편집) · DELETE(삭제 · 보드 삭제) | `lib/data/` | json-server 쓰기 |
 | 사진첩에서 고르기 (image_picker) | M1-1 | 실기기 기능 |
 
-아키텍처 그림과 데이터 흐름은 [docs/아키텍처.md](docs/아키텍처.md).
+### 데모 영상 · 배포
 
-## 1. 실행 방법 — 터미널 2개
+- 중간(v1) 데모 영상 1분: https://youtu.be/gx2-YEAUiAY
+- 기말(v2.0) 발표 영상: https://youtu.be/MFktLLR1Cmc
+- 기말(v2.0) 아이폰 실기기 영상: https://youtube.com/shorts/rydQtbY6yaQ
+- 기말(v2.0) 발표 자료: [docs/발표자료.pdf](docs/발표자료.pdf)
+- 배포 URL: 앱 https://swatch-app-kappa.vercel.app · 데이터(GET만) https://swatch-mockserver.vercel.app
 
-준비물: Flutter(Dart SDK 3.3 이상), Node.js 18 이상.
+## 2. 문제와 목적
 
-**터미널 1 — 목업 서버(json-server)**
+- **누구의 어떤 순간**: 기획자 · 개발자가 프로젝트를 시작하며 모아 둔 레퍼런스를 다시 꺼낼 때, 저장한 이유가 기억나지 않아 활용하지 못한다.
+- **근거 (Pinterest 리뷰)**
+  - "이 사진의 어떤 점이 좋았는지 사진마다 구체적으로 메모를 하고 싶습니다" (2026-01-16)
+  - "보드에 핀이 너무 쌓이다보니까 찾고 싶은 핀이 어디 있는지 잘 모르겠어요." (2026-08-14, 저니 감정 최저점)
+- **목적**: 저장할 때 이유를 남기고, 그 이유로 레퍼런스를 다시 찾게 한다.
 
-```bash
-cd mock_server
-npm install && npm start                 # http://localhost:3000  (npm run mock 도 같음)
-curl http://localhost:3000/references    # 확인: 레퍼런스 20개 JSON 배열이 나오면 성공
-```
+| 이뤘는지 판단하는 기준 ([goal.md](docs/goal.md) 3절) | 결과 |
+|---|---|
+| 저장할 때 적은 이유가 서버에 남고(POST) 상세 · 검색에서 다시 보인다 | 확인 — 저장한 이유 속 단어로 검색해 찾음 |
+| AI가 제안한 보드 · 키워드는 사용자가 확인한 것만 저장된다 | 확인 — `test/save_sheet_test.dart` |
+| 키워드로 알맞은 레퍼런스가 나오고 만족도 3/5 이상 | 확인 — 검색 동작, 리뷰 3명 만족도 5.0 · 4.5 · 5.0 (평균 4.8) |
 
-**터미널 2 — 앱**
+## 3. 사용 기술
 
-```bash
-flutter pub get && flutter run    # 저장소 루트(pubspec.yaml 있는 곳)에서
-flutter run -d chrome             # 웹으로 볼 때
-flutter run --dart-define=API_BASE=http://<맥 IP>:3000   # 아이폰 실기기 (맥과 같은 와이파이)
-```
+| 기술 | 무엇에 썼나 | 파일 |
+|---|---|---|
+| Stateless · Stateful 위젯 | 화면 조각은 Stateless, 입력 · 넘기기처럼 화면 안에서 바뀌는 것은 Stateful | `lib/widgets.dart` · `lib/screens/` |
+| Future · async/await | 서버 읽기 · 쓰기, 타임아웃, 결정 AI 로딩 | `lib/data/` |
+| Form 검증 | 제목 필수, 저장 이유 10자 이상, 이미지 링크 형식 | `lib/screens/save_sheet.dart` |
+| 4상태 (로딩 · 오류 · 빈 · 데이터) | 검색 결과는 `FutureBuilder`, 보관함 · 보드는 ViewModel 상태 | `lib/screens/search_result_screen.dart` · `library_screen.dart` |
+| Provider + ChangeNotifier | 저장 · 옮기기 결과를 홈 · 보드 · 보관함이 같이 봄 | `lib/viewmodels/` · `lib/main.dart` |
+| json-server 0.17.4 + http | GET · POST · PATCH · DELETE | `mock_server/db.json` · `lib/data/` |
+| image_picker | 사진첩에서 레퍼런스 고르기 | `lib/data/photo_source.dart` |
+| 애니메이션 + Reduce Motion | 저장 도토리(저장이 끝났다는 결과를 알림), 카드 뒤집기(앞의 그림과 뒤의 코멘트가 같은 카드임을 보임) | `lib/acorn_drop.dart` · `lib/screens/board_detail_screen.dart` |
 
-### 상태 화면 시연 — `DEMO_STATE`
+## 4. 설계와 구현
 
-```bash
-flutter run -d chrome --dart-define=DEMO_STATE=loading   # 2초 로딩 (slow 도 같음)
-flutter run -d chrome --dart-define=DEMO_STATE=error     # 오류 + 다시 시도
-flutter run -d chrome --dart-define=DEMO_STATE=empty     # 빈 상태
-```
+### 아키텍처
 
-## 2. 구조
+화면(View) → ViewModel → Repository → json-server 3층이다. 화면은 상태를 읽기만 하고 서버 호출은 Repository에만 있다. 전체 그림과 데이터 흐름 3개는 [docs/아키텍처.md](docs/아키텍처.md)에 있다.
+
+![3층 구조](docs/아키텍처그림/1_3층구조.png)
+
+### 폴더 구조
 
 ```
 swatch/
@@ -130,20 +143,21 @@ swatch/
 │   └── README.md
 └── docs/
     ├── 아키텍처.md           # 3층 구조 그림 · 4상태 · 데이터 흐름 3개 (PNG: 아키텍처그림/)
-    ├── 스토어페이지.md       # 스토어 페이지 초안
+    ├── 스토어페이지.md       # 스토어 페이지
+    ├── 발표자료.pdf         # 기말 발표 자료 (11장)
     ├── 사용자리뷰.md         # 리뷰 질문지 · 기록표
     ├── progress.md · evidence.md · goal.md · menu.md   # 기말 진행 기록 · 발표 근거 · 계획
     ├── 디자인가이드.md       # 화면 목록 · 원칙 P01–P10 · 요소 분석 · 가이드 글 · 상태관리 포인트
     ├── 원칙카드.md           # 5칸 양식 (원칙 · 근거 · 적용 · 시연 · 판단) — P06
     ├── prompt-log.md         # 요청 · AI 결과 · 판단 · 이유
     ├── 셀프논증.md           # 셀프 논증 기록: 쟁점 7개
-    ├── 자가평가.md           # 공개 배점 그대로 · 근거 위치
-    ├── 메뉴구성도.png · 데모시나리오.md
-    ├── 영상/                 # 데모 영상은 YouTube 링크(4장 데모 영상 · 배포)
-    └── screenshots/          # README 스크린샷 (01_v1_current.jpg …) · 화면별 캡처
+    ├── 자가평가.md           # (중간고사) 공개 배점 그대로 · 근거 위치
+    ├── 메뉴구성도.png · 데모시나리오.md   # (중간고사)
+    ├── 영상/                 # 데모 영상은 YouTube 링크(README 1절)
+    └── screenshots/          # v1 화면별 캡처 · v2/ 기말 캡처 19장
 ```
 
-## 3. 화면 목록 ↔ 기획 문서 요소 번호
+### 화면 목록 ↔ 기획 문서 요소 번호
 
 ![메뉴 구성도](docs/메뉴구성도.png)
 
@@ -159,8 +173,83 @@ v2(기말) 기준. 요소 표는 `docs/디자인가이드.md` 0절.
 | M-2 | 공유 시트 (다크패턴 예시) | `lib/screens/share_sheet.dart` | 덮기(bottom sheet) | M2-1 ~ M2-4 |
 | M-1 | 저장 시트 | `lib/screens/save_sheet.dart` | 덮기(modal) | M1-0 ~ M1-6 |
 
-## 4. 데모 영상 · 배포
+## 5. 검증과 고찰
 
-- 중간(v1) 데모 영상 1분: https://youtu.be/gx2-YEAUiAY
-- 기말(v2.0) 30초 실기기 영상 · 6분 발표 영상: `[12/21~23 추가]`
-- 배포 URL: 앱 https://swatch-app-kappa.vercel.app · 데이터(GET만) https://swatch-mockserver.vercel.app
+### 실기기 결과
+아이폰에 설치해 사용자 리뷰와 데모를 진행했다. 서버는 맥의 json-server를 쓰고 아이폰은 핫스팟으로 연결했다. 영상 링크는 1절에 있다.
+
+| 설치한 아이폰 | 화면 녹화 첫 장면 |
+|---|---|
+| <img src="docs/screenshots/v2/19_아이폰설치사진.jpg" width="200" alt="스와치를 설치해 켠 아이폰 사진"> | <img src="docs/screenshots/v2/18_아이폰실기기.jpg" width="150" alt="아이폰 실기기 홈 화면"> |
+
+### 쓰기와 4상태
+
+| 입력 확인 | 저장 후 (POST) | 옮기기 전 | 옮긴 후 (PATCH) |
+|---|---|---|---|
+| <img src="docs/screenshots/v2/11_입력확인.jpg" width="150" alt="빈 칸으로 저장하면 막힘"> | <img src="docs/screenshots/v2/12_저장후_POST.jpg" width="150" alt="저장한 카드가 보관함 맨 앞에 보임"> | <img src="docs/screenshots/v2/13_옮기기전.jpg" width="150" alt="브랜딩 보드 0개"> | <img src="docs/screenshots/v2/14_옮긴후_PATCH.jpg" width="150" alt="브랜딩 보드 1개"> |
+| 비워 두면 저장되지 않음 | 보관함 맨 앞에 바로 보임 | 브랜딩 0개 | 브랜딩 1개 |
+
+| 로딩 | 오류 | 빈 | 데이터 |
+|---|---|---|---|
+| <img src="docs/screenshots/v2/15_불러오는중.jpg" width="150" alt="보관함을 불러오는 중"> | <img src="docs/screenshots/v2/16_오류.jpg" width="150" alt="불러오지 못했어요 · 다시 시도"> | <img src="docs/screenshots/v2/17_빈상태.jpg" width="150" alt="아직 모은 레퍼런스가 없어요"> | <img src="docs/screenshots/v2/08_보관함.jpg" width="150" alt="보관함 데이터"> |
+
+### 사용자 리뷰 (3명 · 의견 9개)
+
+| 의견 | 판단 | 바꾼 것 |
+|---|---|---|
+| 키보드를 다시 없앨 수 없다 | 반영 | 입력칸 바깥을 누르면 닫힘 (`9e22fd0`) |
+| 첫 화면이 Pinterest처럼 찾는 앱으로 보인다 | 반영 | 홈 질문을 '모으기' 중심으로 (`c893200`) |
+| 처음 쓰는 사람을 위한 안내가 필요하다 | 반영 | 홈 ? 버튼과 사용 안내 시트 (`44a7598`) |
+| 아이콘 · 보드 썸네일 · 뒤집기 · 공유 · 갤러리 · 미니멀한 화면이 좋다 (6개) | 유지 | 없음 |
+
+만족도는 5점 만점에 5.0, 4.5, 5.0으로 평균 4.8이었고 목표로 정한 3점을 넘었다. 보류하거나 반영하지 않은 의견은 없다. 원문은 [docs/사용자리뷰.md](docs/사용자리뷰.md)에 있다.
+
+### 고찰
+가장 크게 배운 것은 테스트를 모두 통과해도 사용자가 겪는 문제는 남는다는 점이다. 키보드가 닫히지 않는 문제는 웹에서는 보이지 않다가 아이폰에서만 드러났다. 첫 화면이 찾는 앱으로 보인다는 문제는 만든 사람에게는 익숙해서 알아차리기 어려웠다. 다크패턴도 처음에는 내보내기 화면의 탈퇴 방해로 만들었지만 내보내기는 앱을 떠나는 일이 아니기 때문에 공유할 때의 특정옵션 사전선택으로 바꾸었다. 자세한 회고는 [docs/포트폴리오.md](docs/포트폴리오.md) 4절에 있다.
+
+### 알려진 한계
+- 결정 AI는 실제 모델이 아니라 규칙으로 고른 준비된 답이다. 화면에도 그렇게 표시한다.
+- json-server가 켜져 있어야 저장된다. 배포한 데이터 서버는 읽기(GET)만 된다.
+- 저장한 뒤에는 저장 이유를 고칠 수 없다.
+- 만족도는 세 명에게만 받은 점수라 다른 사용자도 같을지는 알 수 없다.
+
+## 6. 실행 방법 — 터미널 2개
+
+준비물: Flutter(Dart SDK 3.3 이상), Node.js 18 이상.
+
+**터미널 1 — 목업 서버(json-server)**
+
+```bash
+cd mock_server
+npm install && npm start                 # http://localhost:3000  (npm run mock 도 같음)
+curl http://localhost:3000/references    # 확인: 레퍼런스 20개 JSON 배열이 나오면 성공
+```
+
+**터미널 2 — 앱**
+
+```bash
+flutter pub get && flutter run    # 저장소 루트(pubspec.yaml 있는 곳)에서
+flutter run -d chrome             # 웹으로 볼 때
+flutter run --dart-define=API_BASE=http://<맥 IP>:3000   # 아이폰 실기기 (맥과 같은 와이파이)
+```
+
+### 상태 화면 시연 — `DEMO_STATE`
+
+```bash
+flutter run -d chrome --dart-define=DEMO_STATE=loading   # 2초 로딩 (slow 도 같음)
+flutter run -d chrome --dart-define=DEMO_STATE=error     # 오류 + 다시 시도
+flutter run -d chrome --dart-define=DEMO_STATE=empty     # 빈 상태
+```
+
+## 7. 참고 자료와 AI 사용 기록
+
+- Flutter 공식 문서 https://docs.flutter.dev · provider https://pub.dev/packages/provider · http https://pub.dev/packages/http · image_picker https://pub.dev/packages/image_picker
+- json-server 0.17.4 https://github.com/typicode/json-server/tree/v0.17.4
+- 교수 스타터 https://github.com/hongsw/gai3008-final-starter — 3층 구조와 문서 양식(AGENTS · goal · menu · progress)을 가져옴
+
+| AI 도구 | 받아들임 | 고침 | 버림 |
+|---|---|---|---|
+| Claude Code (구현) | 3층 구조, Form 검증, 저장 · 옮기기, 카드 뒤집기 코드 | 다시 시도 버튼 오류, 탭 버튼 Hero 태그 중복, 흉내만 내던 보관함 삭제 | 내보내기 화면의 '취소 · 탈퇴 방해' 다크패턴 |
+| Claude Code (문서) | 아키텍처 그림, 리뷰 정리, 회고 초안 | 읽기 어려운 화면 이동 선을 그림에서 뺌 | 없음 |
+
+커밋마다 마지막 `AI:` 줄에 남겼다. 12/20 앞부분 커밋의 '버림' 칸 일부는 실제 제안이 아니어서 [docs/progress.md](docs/progress.md)에 정정했다. 중간고사 때의 AI 기록은 [docs/prompt-log.md](docs/prompt-log.md)에 있다.
