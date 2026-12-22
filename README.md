@@ -162,5 +162,6 @@ v2(기말) 기준. 요소 표는 `docs/디자인가이드.md` 0절.
 ## 4. 데모 영상 · 배포
 
 - 중간(v1) 데모 영상 1분: https://youtu.be/gx2-YEAUiAY
-- 기말(v2.0) 30초 실기기 영상 · 6분 발표 영상: `[12/21~23 추가]`
+- 기말(v2.0) 발표 영상: https://youtu.be/MFktLLR1Cmc
+- 기말(v2.0) 아이폰 실기기 영상: https://youtube.com/shorts/rydQtbY6yaQ
 - 배포 URL: 앱 https://swatch-app-kappa.vercel.app · 데이터(GET만) https://swatch-mockserver.vercel.app
