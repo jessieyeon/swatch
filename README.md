@@ -47,7 +47,7 @@ v2(기말) 화면. 전체 캡처는 [docs/screenshots/v2](docs/screenshots/v2), 
 ### 데모 영상 · 배포
 
 - 중간(v1) 데모 영상 1분: https://youtu.be/gx2-YEAUiAY
-- 기말(v2.0) 발표 영상: https://youtu.be/MFktLLR1Cmc
+- 기말(v2.0) 발표 영상: https://youtu.be/94mkOD846rI
 - 기말(v2.0) 아이폰 실기기 영상: https://youtube.com/shorts/rydQtbY6yaQ
 - 기말(v2.0) 발표 자료: [docs/발표자료.pdf](docs/발표자료.pdf)
 - 배포 URL: 앱 https://swatch-app-kappa.vercel.app · 데이터(GET만) https://swatch-mockserver.vercel.app
